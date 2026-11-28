@@ -37,10 +37,8 @@ test("A visitor can register, retain the workspace after refresh, and sign back 
       async () => (await (await fetch("/api/context")).json()).organization.id,
     ),
   ).toBe(organizationId);
-  await page.evaluate(async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-  });
-  await page.goto("/login");
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(page).toHaveURL(/\/login(?:\?|$)/);
   await page.getByLabel("Email address").fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
