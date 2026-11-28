@@ -1,0 +1,65 @@
+# Deploy OnboardFlow
+
+No production deployment was performed in this session. No configured Vercel/Supabase project, database credentials or authorized compatible deployment account was discovered. Available generic website hosting does not supply the required persistent PostgreSQL database, so publishing an empty/static shell would not satisfy this application’s requirements.
+
+## Database
+
+1. Create a PostgreSQL database (Supabase PostgreSQL is compatible).
+2. Use its direct connection or session pooler for migrations. The migration account must create the `onboardflow_tenant` NOLOGIN role and grant role membership. Use an administrator if the selected managed account restricts role creation.
+3. Configure `DATABASE_URL`, TLS, `APP_URL`, a stable random `DATA_ENCRYPTION_KEY` and a strong initial synthetic owner password through the host’s secret manager.
+4. Run `npm ci`, `npm run db:migrate` and `npm run db:seed` from a trusted machine. Set `SEED_OWNER_PASSWORD` explicitly in deployment so no local credential file is needed as the access source.
+5. Provision a non-superuser application login using `runtime-role.sql` (adjust the database name). Switch production `DATABASE_URL` to this login. Keep migration credentials separate.
+6. Enable managed database backups. Back up the encryption key separately. Do not expose PostgreSQL publicly without provider network/TLS controls.
+
+The schema uses PostgreSQL features available in 15+; the local execution evidence used PostgreSQL 19.0 from the bundled development package. Supabase-hosted migrations and RLS have not been verified against a live Supabase account. Auth tables receive no anonymous/authenticated direct API grants. The app uses server-side SQL; it does not rely on public PostgREST access.
+
+## Vercel
+
+Import the repository as a Next.js project. Configure the server-only variables from `.env.example`. Set the actual stable public HTTPS origin as `APP_URL`, rebuild and deploy. Node runtime is explicitly declared for routes; MCP requests use the same service layer. The per-route duration is capped at 60 seconds, and no detached worker is assumed. A low-tier serverless upload limit may be lower than the app’s 5 MB limit: either configure suitable limits or reduce upload size in the deployment.
+
+Vercel-specific deployment and account access were not tested here. The app’s `pg` connections require Node/server TCP support, not an edge-only environment. Use the provider’s appropriate PostgreSQL pooler and review connection limits for expected concurrency.
+
+## Docker / Node hosting
+
+The Dockerfile builds standalone Next.js and runs as a non-root user. Supply secrets at runtime, terminate HTTPS at the authorized host, and keep PostgreSQL persistent and separate. Perform migrations/seed from a trusted operator checkout before starting the container. Do not run `db:start` inside a production web container.
+
+```sh
+docker build -t onboardflow .
+# Configure the production secret environment through your hosting platform.
+docker run --env-file /secure/path/onboardflow.env -p 3000:3000 onboardflow
+```
+
+Container construction is provided but was not executed: the local Docker daemon was unavailable. `npm run build` is the directly exercised production build path.
+
+## Verify after publication
+
+- Open a fresh browser, sign in with a synthetic reviewer account, and inspect real organization records.
+- Request MCP without a token: expect 401 plus the protected-resource metadata challenge.
+- Confirm both OAuth discovery documents use the exact public origin.
+- Add the endpoint to an actual Claude account, authenticate, enable the connector and call `get_organization_context`.
+- Execute the Shiva prompt with a unique idempotency key, then inspect PostgreSQL and the live UI for each output.
+- Edit December 15 to December 20 and verify new PDFs, calendar, payroll date, notification and audit history.
+- Open the secure invitation in a separate browser context; close Claude and verify the portal still works.
+- Exercise the vendor workflow with synthetic documents, required reviews and acceptance.
+- Revoke OAuth/token access and verify the next request is denied.
+- Record the actual deployment URL, commit, date, client version and outcomes in `ACCEPTANCE.md`. Do not change its unverified gates without performing these tests.
+
+## Troubleshooting
+
+**Database permissions:** migrations need role creation; business transactions need membership in `onboardflow_tenant`; auth queries need runtime grants. Do not solve RLS errors by disabling RLS.
+
+**TLS:** use the managed provider’s valid connection endpoint/certificate configuration. Do not disable certificate verification to force a connection.
+
+**OAuth callback:** use `https://claude.ai/api/mcp/auth_callback` for hosted Claude, PKCE S256, the exact registered redirect and `/mcp` resource audience. Choose automatic registration; client metadata document identities are not implemented.
+
+**Private hosting gate:** the MCP and OAuth endpoints must be reachable by Claude’s servers. A separate website login wall in front of them can prevent discovery. Application authentication remains required.
+
+**No eligible assets:** add correct category/location inventory, then resume. Other independent operations should already be recorded.
+
+**Missing required documents:** upload through the portal and process their extracted fields through an authorized human or external client. Uploading does not invoke Claude automatically.
+
+**Duplicate:** inspect the existing profile; use the same idempotency key to replay the same request. Do not bypass duplicate controls with fabricated identifiers.
+
+**Revision conflict:** reload the latest profile before editing. Do not reuse stale revisions.
+
+**Expired portal:** create a new secure invitation from the organization profile; the previous link is revoked. Links contain credentials in a URL fragment and must be shared privately.

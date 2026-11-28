@@ -1,0 +1,38 @@
+{
+  "verified_date": "2026-11-28",
+  "timezone": "Asia/Kolkata",
+  "node": "20.20.2",
+  "next": "16.4.6",
+  "mcp_sdk": "2.4.0",
+  "postgresql": "19.0 (bundled development prerelease)",
+  "checks": {
+    "typecheck": "passed",
+    "backend_http_oauth_mcp": {
+      "passed": 34,
+      "failed": 0
+    },
+    "browser": {
+      "passed": 5,
+      "failed": 0
+    },
+    "production_build": "passed",
+    "local_production_https_smoke": {
+      "passed": 9,
+      "failed": 0,
+      "overlaps_backend_suite": true
+    },
+    "production_browser_capture": {
+      "page_errors": 0,
+      "mobile_no_root_overflow": true,
+      "first_profile_status_in_viewport": true
+    }
+  },
+  "unverified": [
+    "public_deployment",
+    "real_Claude_account_connection",
+    "Claude_natural_language_acceptance",
+    "live_Supabase_account",
+    "Docker_image_runtime"
+  ],
+  "visual_review": "Listed mobile state visibility, header wrapping and dev badge fixes resolved; no whole-application visual audit claimed."
+}
