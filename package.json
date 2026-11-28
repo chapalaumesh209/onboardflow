@@ -19,7 +19,8 @@
     "check": "npm run typecheck && npm test && npm run build",
     "local:start": "node scripts/manage-local-services.mjs start",
     "local:stop": "node scripts/manage-local-services.mjs stop",
-    "local:status": "node scripts/manage-local-services.mjs status"
+    "local:status": "node scripts/manage-local-services.mjs status",
+    "verify:deployment": "tsx scripts/verify-deployment.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/client": "2.4.0",
