@@ -29,7 +29,10 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Generate a disposable test encryption key
-        run: echo "DATA_ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+        run: |
+          onboardflow_test_key=$(openssl rand -hex 32)
+          echo "::add-mask::$onboardflow_test_key"
+          echo "DATA_ENCRYPTION_KEY=$onboardflow_test_key" >> "$GITHUB_ENV"
       - run: npm run db:migrate
       - run: npm run typecheck
       - run: npm run build
