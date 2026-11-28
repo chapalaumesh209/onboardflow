@@ -136,7 +136,7 @@ test.describe.serial("Flagship browser acceptance", () => {
       await expect(
         page.getByRole("heading", { name: heading, exact: true }),
       ).toBeVisible();
-      await expect(page.locator(".notice.error")).toHaveCount(0);
+      await expect(page.locator(".form-error")).toHaveCount(0);
     }
     await mkdir(".impeccable/review", { recursive: true });
     await page.goto("/app");
@@ -230,7 +230,7 @@ test.describe.serial("Flagship browser acceptance", () => {
       await p.goto(origin + employeeInvite.pathname + vendorInvite.hash);
       await expect(
         p
-          .getByRole("alert")
+          .getByRole("status")
           .filter({ hasText: "This invitation does not match this portal." }),
       ).toBeVisible();
       await expect(p.getByRole("heading", { name: /Welcome,/ })).toHaveCount(0);
@@ -241,7 +241,7 @@ test.describe.serial("Flagship browser acceptance", () => {
       await p.getByRole("button", { name: "Sign out", exact: true }).click();
       await p.goto(origin + employeeInvite.pathname);
       await expect(
-        p.getByRole("alert").filter({ hasText: "Open the secure invitation" }),
+        p.getByRole("status").filter({ hasText: "Open the secure invitation" }),
       ).toBeVisible();
       await p.goto(origin + vendorInvite.pathname);
       await expect(

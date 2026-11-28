@@ -178,6 +178,16 @@ Do not deploy `.local`, `.env`, generated local credentials or the development P
 
 ## Connect Claude
 
+The Integrations page starts with Claude Code terminal commands, then offers the Claude connector setup as an alternative:
+
+```sh
+claude mcp add --transport http --scope user onboardflow https://onboardflow-platform.vercel.app/mcp
+claude mcp login onboardflow
+claude
+```
+
+Sign in and approve your workspace when the login command opens the browser. In Claude Code, use `/mcp` to inspect the server; older versions can also authenticate from that menu. These commands follow the [official Claude Code MCP documentation](https://code.claude.com/docs/en/mcp). No actual Claude account session has been verified.
+
 Current official documentation was checked during implementation:
 
 - [Build an MCP server for Claude](https://claude.com/docs/connectors/building/index)

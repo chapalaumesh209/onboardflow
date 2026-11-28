@@ -296,7 +296,7 @@ try {
       organization_name: "Synthetic isolation acceptance",
       full_name: "Isolation Test Owner",
       email: `isolation-${randomUUID()}@example.com`,
-      password: randomBytes(24).toString("base64url"),
+      password: randomBytes(6).toString("base64url"),
     }),
   });
   assert.equal(other.status, 201);
@@ -318,7 +318,7 @@ try {
     404,
   );
   passed(
-    "Public signup creates a separate empty workspace with cross-organization access denied",
+    "Public signup accepts eight characters and creates a separate empty workspace with cross-organization access denied",
   );
   await request("/oauth/revoke", {
     client_id: registered.client_id,

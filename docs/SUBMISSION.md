@@ -17,11 +17,12 @@ No shared administrator password or AI API key is required. The local `test@exam
 
 In Codex Settings → MCP servers, add a Streamable HTTP server called `onboardflow` using the endpoint above. Leave the bearer-token field empty, authenticate with OAuth, sign in to your own workspace and approve access. Restart the client to load the tools. The application enforces the signed-in account's organization and role on every tool call.
 
-CLI alternative, when Codex is installed:
+Claude Code command line, shown first on the Integrations page:
 
 ```sh
-codex mcp add onboardflow --url https://onboardflow-platform.vercel.app/mcp
-codex mcp login onboardflow --oauth-client-registration dcr
+claude mcp add --transport http --scope user onboardflow https://onboardflow-platform.vercel.app/mcp
+claude mcp login onboardflow
+claude
 ```
 
 For Claude, add the endpoint as a custom connector, choose OAuth and automatic client registration, sign in, approve, and enable the connector in the chat. This server permits the official Claude callback and loopback callbacks used by compatible local clients. Other hosted clients may require additional exact redirect-URI support. A real Claude account connection has not been verified in this submission.

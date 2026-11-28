@@ -12,7 +12,6 @@ import {
   api,
   Busy,
   ErrorBox,
-  Notice,
   Badge,
   Progress,
   human,
@@ -162,11 +161,6 @@ export function Portal({
                 </div>
                 <Badge status={e.status} />
               </div>
-              <Notice>
-                Your portal remains available independently of Claude. Use it to
-                review information, upload documents and record agreement
-                acceptance.
-              </Notice>
               <div className="profile-summary">
                 <div>
                   <span>Automated setup</span>

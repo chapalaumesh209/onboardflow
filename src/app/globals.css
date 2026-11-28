@@ -803,34 +803,31 @@ td strong {
   max-width: 45ch;
   margin: auto;
 }
-.notice {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 15px 18px;
-  background: #f1f0fd;
-  border: 1px solid #dfdcf8;
-  color: #51487d;
+.form-error,
+.form-success {
+  margin: 0 0 16px;
   font-size: 0.875rem;
   line-height: 1.6;
-  border-radius: 6px;
-  margin-bottom: 22px;
 }
-.notice > svg {
-  flex-shrink: 0;
-  margin-top: 3px;
-}
-.notice.error {
-  background: #fff0f2;
-  border-color: #f3cbd2;
+.form-error {
   color: #9c2538;
 }
-.success-message {
-  padding: 12px;
-  background: #eaf7f0;
+.form-success {
   color: var(--success);
-  border-radius: 6px;
+}
+.connection-divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 32px 0;
+  color: var(--muted);
   font-size: 0.875rem;
+}
+.connection-divider::before,
+.connection-divider::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--border);
 }
 .muted-pad {
   padding: 0 22px 20px;
@@ -1825,10 +1822,6 @@ summary {
   }
   .message-cell {
     max-width: 400px;
-  }
-  .notice {
-    font-size: 0.8125rem;
-    padding: 14px;
   }
   .record-row > div {
     min-width: 0;

@@ -19,7 +19,7 @@ test("A failed login shows the error and a subsequent correct login opens the da
   await submit(page, "deliberately-wrong-password");
   await expect(
     page
-      .getByRole("alert")
+      .getByRole("status")
       .filter({ hasText: "Email or password is incorrect." }),
   ).toBeVisible();
   expect(new URL(page.url()).search).toBe("");

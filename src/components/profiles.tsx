@@ -19,7 +19,6 @@ import {
   useApi,
   Busy,
   ErrorBox,
-  Notice,
   Badge,
   Empty,
   Progress,
@@ -221,11 +220,6 @@ export function CreateForm({
           title={`${result.entity.name} is ready for the next step`}
           description="Eligible internal operations have run. Review the actual results below."
         />
-        <Notice>
-          Automated setup: {human(result.workflow.setup_status)}. Overall
-          onboarding: {human(result.workflow.status)}. Required formalities
-          remain separate.
-        </Notice>
         {result.portal_url && <Invitation url={result.portal_url} />}
         <div className="actions space-bottom">
           <Link
@@ -301,13 +295,6 @@ export function CreateForm({
               setValues={setValues}
               context={context}
             />
-            {evidence.length > 0 && (
-              <Notice>
-                {evidence.length} synthetic document source records will be
-                saved. Original files are not transferred by this form; no
-                authenticity verification is implied.
-              </Notice>
-            )}
             <div className="form-footer">
               <Link
                 href={"/app/" + (type === "employee" ? "employees" : "vendors")}
@@ -461,7 +448,8 @@ export function Detail({ id, context }: { id: string; context: Row }) {
     [tab, setTab] = useState("overview"),
     [invite, setInvite] = useState(""),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [handoverConfirmedId, setHandoverConfirmedId] = useState("");
   const d = state.data;
   async function act(action: string, data: Row = {}) {
     setError("");
@@ -687,23 +675,32 @@ export function Detail({ id, context }: { id: string; context: Row }) {
                 <Badge status={a.status} />
               </div>
               {a.status === "reserved" && (
-                <button
-                  className="button secondary"
-                  disabled={busy}
-                  onClick={() => {
-                    if (
-                      window.confirm(
-                        "Confirm the employee has physically received this asset?",
-                      )
-                    )
-                      void act("record_handover", {
+                <div>
+                  <label className="checkbox">
+                    <input
+                      type="checkbox"
+                      checked={handoverConfirmedId === a.id}
+                      disabled={busy}
+                      onChange={(event) =>
+                        setHandoverConfirmedId(event.target.checked ? a.id : "")
+                      }
+                    />
+                    Employee has physically received this asset
+                  </label>
+                  <button
+                    className="button secondary"
+                    disabled={busy || handoverConfirmedId !== a.id}
+                    onClick={async () => {
+                      setHandoverConfirmedId("");
+                      await act("record_handover", {
                         assignment_id: a.id,
                         confirmation: true,
                       });
-                  }}
-                >
-                  Record physical handover
-                </button>
+                    }}
+                  >
+                    Record physical handover
+                  </button>
+                </div>
               )}
             </div>
           ))}
@@ -725,10 +722,6 @@ export function Detail({ id, context }: { id: string; context: Row }) {
               <Badge status={r.status} />
             </div>
           ))}
-          <Notice>
-            Google Workspace, GitHub, Slack and external mailboxes are not
-            configured.
-          </Notice>
         </section>
       ) : tab === "payroll" ? (
         <section className="panel form-panel">
@@ -750,10 +743,6 @@ export function Detail({ id, context }: { id: string; context: Row }) {
               </dd>
             </dl>
           ))}
-          <Notice>
-            This is an internal setup record. CTC is not take-home pay, and no
-            salary payment or external payroll registration has occurred.
-          </Notice>
         </section>
       ) : tab === "reviews" ? (
         <VendorReviews data={d} onAction={act} busy={busy} />
@@ -1167,10 +1156,6 @@ function VendorReviews({
   return (
     <section className="panel form-panel">
       <h2>Authorized vendor reviews</h2>
-      <Notice>
-        These are organization review attestations. They do not claim
-        independent bank, government or legal verification.
-      </Notice>
       {data.approvals.map((a: Row) => (
         <div className="record-row" key={a.id}>
           <div>

@@ -15,7 +15,6 @@ import {
   useApi,
   Busy,
   ErrorBox,
-  Notice,
   Badge,
   Empty,
   human,
@@ -36,7 +35,8 @@ export function ModulePage({
 }) {
   const state = useApi<Row[]>("modules/" + module),
     [error, setError] = useState(""),
-    [search, setSearch] = useState("");
+    [search, setSearch] = useState(""),
+    [releaseConfirmedId, setReleaseConfirmedId] = useState("");
   const rows = (state.data || []).filter((r) =>
     JSON.stringify(r).toLowerCase().includes(search.toLowerCase()),
   );
@@ -177,19 +177,30 @@ export function ModulePage({
             </td>
             <td>
               {["reserved", "assigned"].includes(r.status) && (
-                <button
-                  className="button secondary small"
-                  onClick={() => {
-                    if (
-                      window.confirm(
-                        "Release this asset? This records a release and reopens its workflow allocation. Confirm physical return separately before releasing an assigned device.",
-                      )
-                    )
-                      void action("assets/" + r.id + "/release");
-                  }}
-                >
-                  Release asset
-                </button>
+                <div>
+                  <label className="checkbox">
+                    <input
+                      type="checkbox"
+                      checked={releaseConfirmedId === r.id}
+                      onChange={(event) =>
+                        setReleaseConfirmedId(event.target.checked ? r.id : "")
+                      }
+                    />
+                    {r.status === "assigned"
+                      ? "Physical return confirmed"
+                      : "Release reservation"}
+                  </label>
+                  <button
+                    className="button secondary small"
+                    disabled={releaseConfirmedId !== r.id}
+                    onClick={async () => {
+                      setReleaseConfirmedId("");
+                      await action("assets/" + r.id + "/release");
+                    }}
+                  >
+                    Release asset
+                  </button>
+                </div>
               )}
             </td>
           </>
@@ -321,18 +332,6 @@ export function ModulePage({
       <PageHeader title={title} description={descriptions[module] || ""}>
         <Refresh onClick={() => void state.reload()} />
       </PageHeader>
-      {module === "payroll" && (
-        <Notice>
-          CTC is stored as approved. Salary components, taxes and take-home pay
-          have not been calculated.
-        </Notice>
-      )}
-      {module === "access" && (
-        <Notice>
-          Permissions apply to internal OnboardFlow workspaces. External
-          services have not been provisioned.
-        </Notice>
-      )}
       <section className="panel">
         <div className="search-row">
           <input
@@ -452,13 +451,9 @@ export function Policies({ context }: { context: Row }) {
         title="Organization policies"
         description="Backend-enforced rules. Claude and web forms use the same approved policy."
       />
-      <Notice>
-        Running workflows retain a versioned policy snapshot. Profile
-        reconciliation adopts the current approved policy.
-      </Notice>
       <ErrorBox message={state.error || error} />
       {success && (
-        <p className="success-message" role="status">
+        <p className="form-success" role="status">
           {success}
         </p>
       )}
@@ -580,6 +575,7 @@ export function Integrations({ context }: { context: Row }) {
   const [created, setCreated] = useState(""),
     [error, setError] = useState(""),
     [copied, setCopied] = useState("");
+  const claudeCommands = `claude mcp add --transport http --scope user onboardflow ${context.mcp_endpoint}\nclaude mcp login onboardflow\nclaude`;
   const activity = (events.data || []).filter(
     (e) => e.action === "mcp.tool_succeeded",
   );
@@ -602,6 +598,43 @@ export function Integrations({ context }: { context: Row }) {
       <ErrorBox message={error} />
       <div className="integration-layout">
         <section className="panel form-panel">
+          <h2>Connect with Claude Code</h2>
+          <p>
+            With Claude Code installed, run these commands in your terminal. The
+            login command opens OnboardFlow: sign in and approve access.
+          </p>
+          <pre className="json" aria-label="Claude Code terminal commands">
+            {claudeCommands}
+          </pre>
+          <button
+            className="button secondary"
+            onClick={() => void copy(claudeCommands, "claude-commands")}
+          >
+            <Copy size={15} />
+            {copied === "claude-commands"
+              ? "Copied"
+              : "Copy Claude Code commands"}
+          </button>
+          <p>
+            In Claude Code, enter <code>/mcp</code> to check OnboardFlow, then
+            use either test prompt below. Older versions can authenticate from
+            the <code>/mcp</code> menu.
+          </p>
+          <a
+            className="text-link"
+            href="https://code.claude.com/docs/en/mcp"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Official Claude Code instructions
+          </a>
+          <div
+            className="connection-divider"
+            role="separator"
+            aria-label="Or use a connector"
+          >
+            or
+          </div>
           <div className="split">
             <h2>Claude, Codex &amp; MCP</h2>
             <Badge
@@ -641,11 +674,6 @@ export function Integrations({ context }: { context: Row }) {
               run the Shiva prompt.
             </li>
           </ol>
-          <Notice>
-            No live Claude connection has been independently verified by this
-            installation. MCP activity below records tool calls; it does not
-            establish which client made them.
-          </Notice>
           <a
             className="text-link"
             href="https://claude.com/docs/connectors/custom/add-unlisted"
@@ -680,16 +708,6 @@ export function Integrations({ context }: { context: Row }) {
             <Copy size={15} />
             {copied === "vendor-prompt" ? "Copied" : "Copy vendor prompt"}
           </button>
-          <h3>Codex / compatible clients</h3>
-          <p>
-            In Codex Settings → MCP servers, add a Streamable HTTP server with
-            the endpoint above. Leave the bearer-token field empty, authenticate
-            with OAuth, then restart to load the tools. Access follows your
-            existing workspace role.
-          </p>
-          <p>For the Codex command line:</p>
-          <pre className="json">{`codex mcp add onboardflow --url ${context.mcp_endpoint}
-codex mcp login onboardflow --oauth-client-registration dcr`}</pre>
         </section>
         <aside>
           <section className="panel form-panel">
@@ -867,7 +885,7 @@ export function SettingsPage({
         <h2>Organization profile</h2>
         <ErrorBox message={error} />
         {saved && (
-          <p className="success-message" role="status">
+          <p className="form-success" role="status">
             Organization profile saved.
           </p>
         )}

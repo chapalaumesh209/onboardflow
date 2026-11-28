@@ -69,19 +69,10 @@ export function Busy() {
 }
 export function ErrorBox({ message }: { message: string }) {
   return message ? (
-    <div className="notice error" role="alert">
-      <AlertCircle size={18} />
-      <span>{message}</span>
-    </div>
+    <p className="form-error" role="status" aria-live="polite">
+      {message}
+    </p>
   ) : null;
-}
-export function Notice({ children }: { children: ReactNode }) {
-  return (
-    <div className="notice">
-      <AlertCircle size={18} />
-      <div>{children}</div>
-    </div>
-  );
 }
 export const human = (v: unknown) =>
   String(v ?? "—")
