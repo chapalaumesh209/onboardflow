@@ -85,3 +85,9 @@ Do not mark the remaining boxes complete until the corresponding actions are act
 ## Sign-in correction
 
 A successful login could previously navigate back to `/login` because an earlier unauthorized sign-in had stored that page as the return destination. Failed sign-ins now display their error without redirecting; successful sign-ins accept only approved same-origin application/connection destinations. Development accepts equivalent loopback addresses on the same protocol/port; production retains exact-origin checks. Login limits now isolate accounts while retaining account and IP limits. After these changes, all 37 backend/security tests, five sign-in browser regressions and the production build passed. Earlier onboarding browser and local production HTTPS results above were recorded before this correction.
+
+## Codex local connection recovery
+
+On November 28, 2026, the saved `onboardflow` registration was enabled and OAuth credentials existed, but neither local port 3000 nor 55432 had a listener after Codex restarted. Both services now run through a macOS background job independent of the Codex execution session. The installed Codex app-server MCP client successfully authenticated and returned all 15 tools, `toolsError: null`, and server identity OnboardFlow 1.0.0. The current chat's tool inventory still did not include OnboardFlow. Tool discovery is verified; the three requested read operations have not been executed through this chat. No Claude or public deployment claim follows from this local check.
+
+The new `local:stop` / `local:start` commands were exercised successfully, followed by another authenticated native Codex discovery of all 15 tools. `local:status`, repeated `local:start` (idempotent), and TypeScript checking passed. The app and database were left running. These services survive a Codex restart; they are not installed to auto-start after macOS logout/reboot.

@@ -54,6 +54,17 @@ docker compose up -d postgres
 
 Do not use both PostgreSQL launch methods on port 55432. On a shared/public machine, remove the local credential handoff after retrieving it and provision individual accounts.
 
+### Keep the local app running when Codex closes (macOS)
+
+After setup, migration and seed, stop any foreground `db:start` / `dev` processes, then run:
+
+```sh
+npm run local:start
+npm run local:status
+```
+
+This starts the app and persistent local PostgreSQL as a macOS background job independent of Codex. It survives closing or restarting Codex, but does not install an automatic login item; run `local:start` again after logging out or rebooting. Logs are in `.local/services.stdout.log` and `.local/services.stderr.log`. Stop both services with `npm run local:stop`. Do not combine this mode with Docker or another process using ports 3000/55432. Other operating systems can keep the two foreground terminals open.
+
 ## Flagship Shiva demo
 
 1. Sign in and choose **Onboard employee → Load Shiva demo**.
@@ -173,7 +184,20 @@ Current official documentation was checked during implementation:
 
 Discovery lives at `/.well-known/oauth-protected-resource/mcp` and `/.well-known/oauth-authorization-server`. Tokens are resource-bound to the exact `/mcp` endpoint. Access tokens last one hour, refresh tokens rotate and last thirty days. Authorizations can be revoked in Integrations. Static organization tokens last seven days and can be revoked; fixed-header configuration in Claude is limited by account availability and is not a universal substitute for OAuth.
 
-For compatible Codex clients, use the configuration shown in Integrations with a credential in `ONBOARDFLOW_MCP_TOKEN`; no AI inference credential is needed by the app. The repository’s official SDK tests establish local protocol behavior, **not a successful real Claude account connection**.
+### Connect Codex locally
+
+Start the app and database first; on macOS use `npm run local:start`. In Codex Settings → MCP servers, add an HTTP server named `onboardflow` with URL `http://localhost:3000/mcp`. Sign in through OAuth and approve organization access. No AI API key is required. CLI users can run:
+
+```sh
+codex mcp add onboardflow --url http://localhost:3000/mcp
+codex mcp login onboardflow --oauth-client-registration dcr
+```
+
+If `codex` is not on your terminal's PATH, use Settings instead, or the executable bundled with your installed Codex app. After saving the server, use Codex's offered Restart action to load its tools. An enabled registration alone does not prove that the server is reachable. If tools are unavailable, check `npm run local:status` before restarting Codex; services launched inside a Codex task can stop when that app closes. See [official Codex MCP setup](https://developers.openai.com/codex/mcp/).
+
+Test in a fresh local Codex chat: “Using only OnboardFlow MCP tools, retrieve organization context, list onboardings, then retrieve Shiva's onboarding status. Do not modify data.” Expected tools are `get_organization_context`, `list_onboardings`, and `get_onboarding_status`. Find Shiva's ID in the list before requesting his status. A remote/cloud client cannot reach your Mac's localhost.
+
+On November 28, 2026, the installed Codex MCP client authenticated with the local server and discovered all 15 tools with no discovery error. The existing chat still lacked those tools at that check; this does not establish a completed in-chat workflow or a live Claude connection. Static organization token configuration shown in Integrations is an alternative for compatible clients.
 
 ### MCP tools
 

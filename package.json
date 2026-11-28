@@ -16,7 +16,10 @@
     "member:create": "tsx scripts/create-member.ts",
     "test": "tsx --test --test-concurrency=1 tests/*.test.ts",
     "test:browser": "playwright test",
-    "check": "npm run typecheck && npm test && npm run build"
+    "check": "npm run typecheck && npm test && npm run build",
+    "local:start": "node scripts/manage-local-services.mjs start",
+    "local:stop": "node scripts/manage-local-services.mjs stop",
+    "local:status": "node scripts/manage-local-services.mjs status"
   },
   "dependencies": {
     "@modelcontextprotocol/client": "2.4.0",
