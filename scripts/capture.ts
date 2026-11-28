@@ -23,7 +23,7 @@ await page
 await page.getByRole("button", { name: "Sign in", exact: true }).click();
 await page.getByRole("heading", { name: "Overview", exact: true }).waitFor();
 await page.locator(".entity-table tbody tr").first().waitFor();
-await page.locator(".feed-item").first().waitFor();
+await page.locator(".metric-grid").waitFor();
 await mkdir(".impeccable/review", { recursive: true });
 await page.screenshot({
   path: ".impeccable/review/desktop.png",

@@ -21,7 +21,6 @@ import {
   Plus,
   Search,
   CheckCircle2,
-  Clock3,
   MoreHorizontal,
   PanelLeftClose,
 } from "lucide-react";
@@ -33,7 +32,6 @@ import {
   Badge,
   Empty,
   Progress,
-  timestamp,
   human,
   type Row,
   Refresh,
@@ -321,73 +319,8 @@ function Overview() {
                   <p className="muted-pad">No workflow activity yet.</p>
                 )}
               </section>
-              <section className="demo-banner">
-                <div className="demo-symbol">
-                  <Workflow size={26} />
-                </div>
-                <div>
-                  <h2>Start with Shiva’s onboarding</h2>
-                  <p>
-                    Create the flagship Product Engineer demo with approved
-                    compensation, an eligible laptop and his own portal.
-                  </p>
-                </div>
-                <Link
-                  href="/app/employees/new?demo=shiva"
-                  className="button secondary"
-                >
-                  Open demo form
-                </Link>
-              </section>
             </div>
             <aside className="secondary-column">
-              <section className="panel">
-                <div className="panel-title">
-                  <h2>Execution feed</h2>
-                  <Refresh
-                    onClick={() => {
-                      void state.reload();
-                      void list.reload();
-                    }}
-                  />
-                </div>
-                {d.feed.length ? (
-                  <div className="feed">
-                    {d.feed.map((event: Row) => (
-                      <div className="feed-item" key={event.id}>
-                        <span
-                          className={
-                            "feed-icon " +
-                            (event.status === "completed" ? "good" : "warn")
-                          }
-                        >
-                          {event.status === "completed" ? (
-                            <CheckCircle2 size={15} />
-                          ) : (
-                            <Clock3 size={15} />
-                          )}
-                        </span>
-                        <div>
-                          <Link
-                            href={`/app/${event.type === "employee" ? "employees" : "vendors"}/${event.result?.entity_id || event.entity_id || list.data?.find((x) => x.code === event.code)?.id || ""}`}
-                          >
-                            <strong>{event.name}</strong>
-                          </Link>
-                          <p>{event.message}</p>
-                          <time>{timestamp(event.created_at)}</time>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <Empty title="Ready to execute">
-                    Start an onboarding to see its real operation results here.
-                  </Empty>
-                )}
-                <div className="feed-history">
-                  <Link href="/app/workflows">View all execution history</Link>
-                </div>
-              </section>
               <section className="panel connection-panel">
                 <Plug size={22} />
                 <h2>Bring your own Claude</h2>
