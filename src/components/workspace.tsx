@@ -57,6 +57,17 @@ const items = [
   ["audit", "Audit logs", ScrollText],
   ["settings", "Settings", Settings],
 ] as const;
+const employeeSectionModules = new Set([
+  "documents",
+  "assets",
+  "access",
+  "payroll",
+  "calendar",
+  "notifications",
+]);
+const navigationItems = items.filter(
+  ([slug]) => !employeeSectionModules.has(slug),
+);
 export function Workspace({ path }: { path: string[] }) {
   const context = useApi<Row>("context"),
     [collapsed, setCollapsed] = useState(false);
@@ -81,13 +92,13 @@ export function Workspace({ path }: { path: string[] }) {
           <ChevronDown size={15} />
         </div>
         <nav aria-label="Main navigation">
-          {items.map(([slug, name, Icon], i) => (
+          {navigationItems.map(([slug, name, Icon]) => (
             <Link
               key={slug}
               href={"/app" + (slug ? "/" + slug : "")}
               className={
                 (section === slug ? "selected " : "") +
-                (i === 10 ? "nav-divider" : "")
+                (slug === "policies" ? "nav-divider" : "")
               }
               aria-current={section === slug ? "page" : undefined}
             >
@@ -134,13 +145,6 @@ export function Workspace({ path }: { path: string[] }) {
           </div>
           <div className="top-actions">
             <span className="synthetic-label">Synthetic demo data</span>
-            <Link
-              href="/app/notifications"
-              className="icon-button"
-              aria-label="Notifications"
-            >
-              <Bell size={19} />
-            </Link>
             <Link
               href="/app/settings"
               className="avatar"

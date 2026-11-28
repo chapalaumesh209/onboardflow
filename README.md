@@ -20,7 +20,7 @@ OnboardFlow is a deterministic employee and vendor onboarding SaaS MVP for HR, I
 - Scoped, expiring, revocable employee/vendor portal invitations; private uploads and authorized extraction evidence.
 - Vendor activation controlled by missing information, document evidence, organization review, approval thresholds and current agreement acceptance.
 - Fifteen real MCP tools using the official TypeScript SDK 2.4.0, remote Streamable HTTP, OAuth authorization code + PKCE, dynamic client registration, refresh rotation and resource-bound tokens.
-- Fourteen management modules with real reads/actions. No hardcoded dashboard operation statistics.
+- Focused navigation for Overview, Employees, Vendors, Workflows, Policies, Integrations, Audit Logs and Settings. Documents, assets, access, payroll, orientation and notifications remain within profile sections. No hardcoded dashboard operation statistics.
 
 There is **no internal model, inference endpoint, AI worker or AI API key**. Notifications marked `recorded` are internal database records. Internal identities are not external mailboxes. Payroll setup does not move money. A laptop reservation does not confirm physical receipt.
 
