@@ -17,7 +17,6 @@ import {
   Plug,
   ScrollText,
   Settings,
-  ChevronDown,
   LogOut,
   Plus,
   Search,
@@ -83,14 +82,6 @@ export function Workspace({ path }: { path: string[] }) {
           <Layers3 size={26} />
           <span>OnboardFlow</span>
         </Link>
-        <div className="org-switch">
-          <span className="org-avatar">BW</span>
-          <span>
-            <strong>BrightWave</strong>
-            <small>Technologies · Demo</small>
-          </span>
-          <ChevronDown size={15} />
-        </div>
         <nav aria-label="Main navigation">
           {navigationItems.map(([slug, name, Icon]) => (
             <Link
@@ -144,7 +135,6 @@ export function Workspace({ path }: { path: string[] }) {
             <strong>{title}</strong>
           </div>
           <div className="top-actions">
-            <span className="synthetic-label">Synthetic demo data</span>
             <Link
               href="/app/settings"
               className="avatar"
