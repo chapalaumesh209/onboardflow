@@ -127,3 +127,7 @@ GitHub CI also passed for final runtime commit `f721a37`: [Application checks ru
 ## Demo prompt placement
 
 The next UI refinement moves both existing Volopay prompts immediately below Claude Code setup, before **or** and the connector alternative. Public browser verification confirms this exact order, two prompt blocks, both copy buttons matching the displayed text, the Settings link, no root overflow at 1440/900/390px and zero page errors. TypeScript and the production build pass. Runtime commit `1f38e4e` is deployed as `dpl_7hWppzwYLBj2rd2D9UCFGK3HCeD7`; evidence is in `prompt-order-verification.json`. Prompt content and onboarding behavior are unchanged.
+
+## Dashboard and integration section removal
+
+Removed the recent authenticated MCP activity panel, dashboard execution overview, recent-onboarding subtitle and View workflows shortcut. TypeScript and the production build passed. Public browser checks confirm the requested removals, retained onboarding table and both working demo prompt copy buttons, no overflow at desktop/intermediate/mobile widths and zero page errors. See `sections-removal-verification.json`. Backend execution and audit records are unchanged.
