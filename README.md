@@ -4,9 +4,9 @@
 
 OnboardFlow is a deterministic employee and vendor onboarding SaaS MVP for HR, IT, finance and procurement teams. External Claude or Codex interprets the request; the application enforces organization policy and performs real business operations. The management application and secure portals continue working after the external AI client closes.
 
-**Live application:** [https://onboardflow-umeshs-projects-b75118c9.vercel.app](https://onboardflow-umeshs-projects-b75118c9.vercel.app) · [Create a workspace](https://onboardflow-umeshs-projects-b75118c9.vercel.app/signup) · [GitHub](https://github.com/chapalaumesh209/onboardflow)
+**Live application:** [https://onboardflow-platform.vercel.app](https://onboardflow-platform.vercel.app) · [Create a workspace](https://onboardflow-platform.vercel.app/signup) · [GitHub](https://github.com/chapalaumesh209/onboardflow)
 
-**MCP endpoint:** `https://onboardflow-umeshs-projects-b75118c9.vercel.app/mcp` — Streamable HTTP with OAuth; each user signs in to their own workspace.
+**MCP endpoint:** `https://onboardflow-platform.vercel.app/mcp` — Streamable HTTP with OAuth; each user signs in to their own workspace.
 
 **Delivery status:** deployed on Vercel with persistent Supabase PostgreSQL. Local backend and browser suites, GitHub CI, and ten public HTTPS/OAuth/MCP acceptance checks passed. A real Claude account connection and Claude-initiated natural-language demo remain **unverified**. See [acceptance results](docs/ACCEPTANCE.md) and the [submission guide](docs/SUBMISSION.md).
 

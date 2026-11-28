@@ -49,8 +49,8 @@ The nine production smoke scenarios overlap the original backend suite; they are
 
 | Gate | Status | Exact blocker / next step |
 |---|---|---|
-| Public application URL | **Verified** | [https://onboardflow-umeshs-projects-b75118c9.vercel.app](https://onboardflow-umeshs-projects-b75118c9.vercel.app); anonymous login/registration pages return 200. Vercel production build ready. |
-| Public remote MCP endpoint | **Verified** | `https://onboardflow-umeshs-projects-b75118c9.vercel.app/mcp`; 401 challenge without credentials; DCR, PKCE, consent, all 15 tools and employee/vendor execution tested over public HTTPS. |
+| Public application URL | **Verified** | [https://onboardflow-platform.vercel.app](https://onboardflow-platform.vercel.app); anonymous login/registration pages return 200. Vercel production build ready. |
+| Public remote MCP endpoint | **Verified** | `https://onboardflow-platform.vercel.app/mcp`; 401 challenge without credentials; DCR, PKCE, consent, all 15 tools and employee/vendor execution tested over public HTTPS. |
 | Real Claude account authentication and tool use | **Not executed** | Requires public deployment and an authorized actual Claude account. Official SDK testing is not a substitute. Add the custom connector using automatic OAuth registration and record the real results. |
 | Claude-initiated flagship natural-language demo | **Not executed** | Tool behavior is exercised through the official SDK; actual Claude reasoning/client behavior remains unverified. |
 | Public fresh-session / close-Claude acceptance | **Partially verified** | Public API portal session is independent of the organization cookie. The actual Claude-initiated then close-Claude sequence remains unexecuted. Fresh public browser results are recorded below. |
@@ -103,3 +103,7 @@ Local regression results: 42 backend tests and 12 browser tests pass. A shared b
 No live Claude account was authenticated. The public SDK checks do not establish actual Claude natural-language behavior. Git-to-Vercel auto-deployment is unconfigured because the Vercel GitHub connection lacks write/admin access to this repository; authorized CLI deployment was used. No production secrets, browser traces, portal credentials or database files are committed.
 
 Fresh public browser verification passed: owner sign-in in a new Chrome context, persisted Shiva profile, employee portal in a separate context with no organization session, 390px mobile dashboard without horizontal overflow, and zero browser page errors. See `public-browser-acceptance.json`.
+
+## Canonical URL update
+
+The public application now uses `https://onboardflow-platform.vercel.app`, a verified project production domain. A production build from the unchanged tested application commit was staged and promoted with the new origin. All ten public acceptance checks were rerun on this address. A fresh browser verified legacy sign-in and scoped portal redirects, the professional URL in newly issued invitations and MCP settings, existing records, mobile layout and zero page errors. The new deployment's runtime error scan returned zero records. See `domain-change-verification.json`. Existing OAuth clients must update the endpoint and authorize again because the MCP resource audience changed.

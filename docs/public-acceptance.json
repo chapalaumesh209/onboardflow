@@ -1,6 +1,6 @@
 {
-  "verified_at": "2026-11-28T06:27:56.658Z",
-  "origin": "https://onboardflow-umeshs-projects-b75118c9.vercel.app",
+  "verified_at": "2026-11-28T06:48:25.325Z",
+  "origin": "https://onboardflow-platform.vercel.app",
   "checks": [
     "Public registration page and protected API/MCP authentication",
     "Public HTTPS OAuth discovery uses the stable origin",

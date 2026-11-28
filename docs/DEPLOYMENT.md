@@ -1,6 +1,6 @@
 # Deploy OnboardFlow
 
-Production is deployed at [https://onboardflow-umeshs-projects-b75118c9.vercel.app](https://onboardflow-umeshs-projects-b75118c9.vercel.app) with source at [https://github.com/chapalaumesh209/onboardflow](https://github.com/chapalaumesh209/onboardflow). Vercel project: `onboardflow` in `umeshs-projects-b75118c9`; Supabase project: `hphdaxhntgkvirilwrre` (Mumbai, PostgreSQL 17). Four migrations and a restricted server runtime role are installed. Production secrets are stored in Vercel, not GitHub. See `ACCEPTANCE.md` for executed checks and remaining Claude gates.
+Production is deployed at [https://onboardflow-platform.vercel.app](https://onboardflow-platform.vercel.app) with source at [https://github.com/chapalaumesh209/onboardflow](https://github.com/chapalaumesh209/onboardflow). Vercel project: `onboardflow` in `umeshs-projects-b75118c9`; Supabase project: `hphdaxhntgkvirilwrre` (Mumbai, PostgreSQL 17). Four migrations and a restricted server runtime role are installed. Production secrets are stored in Vercel, not GitHub. See `ACCEPTANCE.md` for executed checks and remaining Claude gates.
 
 The connected Vercel app could not create/read the new project; the authorized Vercel CLI successfully created and deployed it in the same team. Git auto-deployment is **not connected**: Vercel's GitHub identity lacks write/admin access to `chapalaumesh209/onboardflow`. This does not affect the live deployment. To enable automatic deployment, connect/install Vercel for that GitHub account and repository. Until then, deploy from a trusted checkout using `npx vercel@68.0.0 deploy --prod --scope umeshs-projects-b75118c9 --project onboardflow` after signing in. The production variables are already configured.
 
@@ -75,3 +75,9 @@ Share the stable production URL and `/mcp` endpoint. Each visitor creates a work
 Production aliases redirect to the configured `APP_URL` before login, keeping OAuth audiences and cookie origins consistent. Preview deployments retain Vercel authentication and have no production secret variables configured.
 
 Supabase quoted the new project at $0/month when it was created. Vercel reports the selected team as Hobby. Those are observed plan states, not a guarantee of future pricing or unlimited usage; neither service was upgraded to a paid plan in this task.
+
+## Professional public domain
+
+The canonical application origin is `https://onboardflow-platform.vercel.app`. It is a verified production domain attached to the project, so it follows future production releases. Application, sign-up, profile, portal and MCP links are derived from this origin. The previous account-named and generated production aliases redirect to this address. Vercel's internal dashboard/build URLs can still contain the team slug; they are not the public application links.
+
+Existing users sign in at the new origin with their same account. MCP clients configured for the old public endpoint must update to the new `/mcp` URL and authorize OAuth again because the resource audience changed. Existing organization records and permissions remain in the same database.

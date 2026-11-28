@@ -39,7 +39,7 @@
     "public_https_oauth_mcp": {
       "passed": 10,
       "failed": 0,
-      "origin": "https://onboardflow-umeshs-projects-b75118c9.vercel.app",
+      "origin": "https://onboardflow-platform.vercel.app",
       "evidence": "public-acceptance.json"
     },
     "supabase_postgres": {

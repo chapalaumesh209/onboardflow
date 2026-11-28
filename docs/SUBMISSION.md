@@ -1,9 +1,9 @@
 # OnboardFlow submission
 
-- **Live app:** https://onboardflow-umeshs-projects-b75118c9.vercel.app
-- **Create a workspace:** https://onboardflow-umeshs-projects-b75118c9.vercel.app/signup
+- **Live app:** https://onboardflow-platform.vercel.app
+- **Create a workspace:** https://onboardflow-platform.vercel.app/signup
 - **Source repository:** https://github.com/chapalaumesh209/onboardflow
-- **Remote MCP endpoint:** https://onboardflow-umeshs-projects-b75118c9.vercel.app/mcp
+- **Remote MCP endpoint:** https://onboardflow-platform.vercel.app/mcp
 - **CI:** https://github.com/chapalaumesh209/onboardflow/actions/workflows/ci.yml
 - **Executed checks and limits:** [ACCEPTANCE.md](ACCEPTANCE.md)
 
@@ -20,7 +20,7 @@ In Codex Settings → MCP servers, add a Streamable HTTP server called `onboardf
 CLI alternative, when Codex is installed:
 
 ```sh
-codex mcp add onboardflow --url https://onboardflow-umeshs-projects-b75118c9.vercel.app/mcp
+codex mcp add onboardflow --url https://onboardflow-platform.vercel.app/mcp
 codex mcp login onboardflow --oauth-client-registration dcr
 ```
 
