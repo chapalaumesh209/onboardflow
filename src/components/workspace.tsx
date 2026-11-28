@@ -269,57 +269,9 @@ function Overview() {
                 <div className="panel-title">
                   <div>
                     <h2>Recent onboardings</h2>
-                    <p>Real records. Live execution state.</p>
                   </div>
-                  <Link href="/app/workflows" className="text-link">
-                    View workflows
-                  </Link>
                 </div>
                 <EntityTable rows={(list.data || []).slice(0, 6)} />
-              </section>
-              <section className="panel">
-                <div className="panel-title">
-                  <h2>Execution overview</h2>
-                  <span className="fine">
-                    Calculated from stored operations
-                  </span>
-                </div>
-                <div className="execution-summary">
-                  <div>
-                    <strong>{m.operations}</strong>
-                    <span>Operations completed</span>
-                  </div>
-                  <div>
-                    <strong>{m.blocked}</strong>
-                    <span>Blocked or failed steps</span>
-                  </div>
-                  <div>
-                    <strong>{m.active_vendors}</strong>
-                    <span>Active vendors</span>
-                  </div>
-                  <div>
-                    <strong>
-                      {m.average_completion_seconds == null
-                        ? "—"
-                        : m.average_completion_seconds + "s"}
-                    </strong>
-                    <span>Average completed workflow</span>
-                  </div>
-                </div>
-                {d.breakdown.length > 0 ? (
-                  <div className="breakdown">
-                    {d.breakdown.map((r: Row) => (
-                      <div key={r.entity_type + r.status}>
-                        <span>
-                          {human(r.entity_type)} · {human(r.status)}
-                        </span>
-                        <strong>{r.count}</strong>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="muted-pad">No workflow activity yet.</p>
-                )}
               </section>
             </div>
             <aside className="secondary-column">

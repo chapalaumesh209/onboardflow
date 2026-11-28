@@ -837,31 +837,6 @@ export function Integrations({ context }: { context: Row }) {
           <p>No OAuth grants recorded.</p>
         )}
       </section>
-      <section className="panel form-panel">
-        <h2>Recent authenticated MCP activity</h2>
-        {activity.length ? (
-          activity.slice(0, 12).map((e) => (
-            <div className="record-row" key={e.id}>
-              <strong>{e.metadata.tool}</strong>
-              <span>{timestamp(e.created_at)}</span>
-              <span className="fine">Client identity unverified</span>
-            </div>
-          ))
-        ) : (
-          <Empty title="No MCP tool calls recorded">
-            Connect an authorized client and call get_organization_context to
-            record real activity.
-          </Empty>
-        )}
-        <h3>Troubleshooting</h3>
-        <p>
-          Use a public HTTPS origin, not localhost, for Claude’s hosted
-          connector. If authentication fails, use automatic registration, verify
-          the callback and resource audience, and confirm your organization
-          membership is active. Private hosting gates must permit the OAuth
-          discovery and MCP routes.
-        </p>
-      </section>
     </>
   );
 }
