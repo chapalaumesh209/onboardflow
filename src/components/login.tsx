@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Layers3, ShieldCheck, ArrowLeft } from "lucide-react";
 import { api, ErrorBox, Busy, type Row } from "./common";
-export function Login() {
+import { safeNextPath } from "@/lib/navigation";
+export function Login({ allowSignup = true }: { allowSignup?: boolean }) {
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   return (
@@ -28,9 +29,7 @@ export function Login() {
             <span>Organization policy governs every operation.</span>
           </div>
         </div>
-        <p className="auth-footer">
-          Employee & vendor onboarding · BrightWave demo
-        </p>
+        <p className="auth-footer">Employee & vendor onboarding</p>
       </section>
       <section className="auth-form">
         <div>
@@ -54,21 +53,8 @@ export function Login() {
                 const next = new URLSearchParams(window.location.search).get(
                   "next",
                 );
-                const destination = new URL(
-                  next || "/app",
-                  window.location.origin,
-                );
-                const permitted =
-                  destination.origin === window.location.origin &&
-                  (destination.pathname === "/app" ||
-                    destination.pathname.startsWith("/app/") ||
-                    destination.pathname === "/connect");
                 window.location.assign(
-                  permitted
-                    ? destination.pathname +
-                        destination.search +
-                        destination.hash
-                    : "/app",
+                  safeNextPath(next, window.location.origin),
                 );
               } catch (err) {
                 setError((err as Error).message);
@@ -100,10 +86,21 @@ export function Login() {
               {busy ? "Signing in…" : "Sign in"}
             </button>
           </form>
-          <p className="fine">
-            Local demo credentials are generated during database seeding. See
-            the README for reviewer access.
-          </p>
+          {allowSignup && (
+            <p className="fine">
+              New to OnboardFlow?{" "}
+              <a
+                className="text-link"
+                href="/signup"
+                onClick={(e) => {
+                  e.preventDefault();
+                  window.location.assign("/signup" + window.location.search);
+                }}
+              >
+                Create your workspace
+              </a>
+            </p>
+          )}
           <a href="/portal" className="text-link">
             Have an employee or vendor invitation?
           </a>

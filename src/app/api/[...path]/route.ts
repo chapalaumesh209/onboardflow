@@ -32,6 +32,8 @@ import {
   internalApplication,
 } from "@/lib/services";
 import { consent, validateAuthorization } from "@/lib/oauth";
+import { registerWorkspace } from "@/lib/registration";
+import { MAX_UPLOAD_BYTES } from "@/lib/limits";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -44,6 +46,16 @@ async function handle(
     const [resource, id, sub] = parts;
     const method = req.method;
     const url = new URL(req.url);
+    if (resource === "auth" && id === "register" && method === "POST") {
+      checkOrigin(req);
+      const result = await registerWorkspace(
+        await readJson(req),
+        req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local",
+      );
+      return json({ organization_id: result.organization_id }, 201, {
+        "Set-Cookie": sessionCookie(result.session),
+      });
+    }
     if (resource === "auth" && id === "login" && method === "POST") {
       checkOrigin(req);
       const p = z
@@ -323,7 +335,7 @@ async function uploaded(
   a: Parameters<typeof uploadDocument>[0],
   id: string,
 ) {
-  const bytes = await limitedBytes(req, 6 * 1024 * 1024);
+  const bytes = await limitedBytes(req, MAX_UPLOAD_BYTES + 128 * 1024);
   const data = await new Response(new Uint8Array(bytes), {
     headers: { "Content-Type": req.headers.get("content-type") || "" },
   }).formData();

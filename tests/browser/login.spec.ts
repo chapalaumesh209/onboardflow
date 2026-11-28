@@ -1,15 +1,11 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 import { fixture } from "../fixture";
-import { pool } from "../../src/lib/db";
 let email = "",
   password = "";
 test.beforeAll(async () => {
   const f = await fixture();
   email = f.email;
   password = f.password;
-});
-test.afterAll(async () => {
-  await pool.end();
 });
 async function submit(page: Page, secret = password) {
   await page.getByLabel("Email address").fill(email);

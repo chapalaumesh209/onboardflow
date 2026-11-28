@@ -1,5 +1,6 @@
 import "dotenv/config";
 import pg from "pg";
+import { attachDatabasePool } from "@vercel/functions";
 // PostgreSQL DATE is a calendar date, not a midnight instant in the host timezone.
 pg.types.setTypeParser(1082, (value) => value);
 export type DB = pg.PoolClient;
@@ -9,12 +10,18 @@ export const pool =
   new pg.Pool({
     connectionString: process.env.DATABASE_URL,
     max: 10,
+    idleTimeoutMillis: 5000,
+    connectionTimeoutMillis: 10000,
     ssl:
       process.env.DATABASE_SSL === "true"
-        ? { rejectUnauthorized: true }
+        ? {
+            rejectUnauthorized: true,
+            ca: process.env.DATABASE_SSL_CA?.replace(/\\n/g, "\n"),
+          }
         : undefined,
   });
 if (process.env.NODE_ENV !== "production") globalDB.onboardflowPool = pool;
+if (process.env.VERCEL) attachDatabasePool(pool);
 export type Actor = {
   userId: string;
   orgId: string;

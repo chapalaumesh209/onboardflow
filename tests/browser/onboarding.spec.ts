@@ -1,7 +1,6 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./fixtures";
 import { mkdir } from "node:fs/promises";
 import { fixture } from "../fixture";
-import { pool } from "../../src/lib/db";
 const name = "Browser Shiva " + Date.now();
 let employeeId = "",
   portalUrl = "",
@@ -11,9 +10,6 @@ test.beforeAll(async () => {
   const f = await fixture();
   email = f.email;
   password = f.password;
-});
-test.afterAll(async () => {
-  await pool.end();
 });
 async function login(page: Page) {
   await page.goto("/login");

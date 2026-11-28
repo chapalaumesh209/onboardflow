@@ -15,9 +15,9 @@ The schema uses PostgreSQL features available in 15+; the local execution eviden
 
 ## Vercel
 
-Import the repository as a Next.js project. Configure the server-only variables from `.env.example`. Set the actual stable public HTTPS origin as `APP_URL`, rebuild and deploy. Node runtime is explicitly declared for routes; MCP requests use the same service layer. The per-route duration is capped at 60 seconds, and no detached worker is assumed. A low-tier serverless upload limit may be lower than the app’s 5 MB limit: either configure suitable limits or reduce upload size in the deployment.
+Import the repository as a Next.js project. Configure the server-only variables from `.env.example`. Set the actual stable public HTTPS origin as `APP_URL`, rebuild and deploy. Node runtime is explicitly declared for routes; MCP requests use the same service layer. The per-route duration is capped at 60 seconds, and no detached worker is assumed. `vercel.json` supplies the Next.js build command and Mumbai region. Vercel builds use platform packaging; Docker/local production builds retain standalone output. Uploads are capped at 3 MiB so multipart requests and base64 MCP responses stay within Vercel’s default 4.5 MB function payload limit. The paid/beta 20 MiB opt-in is not required.
 
-Vercel-specific deployment and account access were not tested here. The app’s `pg` connections require Node/server TCP support, not an edge-only environment. Use the provider’s appropriate PostgreSQL pooler and review connection limits for expected concurrency.
+Vercel-specific deployment and account access were not tested here. The app’s `pg` connections require Node/server TCP support, not an edge-only environment. Use the provider’s appropriate PostgreSQL pooler and review connection limits for expected concurrency. Vercel pools attach through `@vercel/functions` with a five-second idle timeout. For Supabase, set `DATABASE_SSL=true` and `DATABASE_SSL_CA` to the provider root certificate PEM; certificate and hostname verification remain enabled. Remove SSL query parameters that would override these explicit TLS settings. Migrate using an administrator; the server-only `onboardflow_app` account must have both `onboardflow_tenant` and `onboardflow_registration` role membership.
 
 ## Docker / Node hosting
 
@@ -63,3 +63,9 @@ Container construction is provided but was not executed: the local Docker daemon
 **Revision conflict:** reload the latest profile before editing. Do not reuse stale revisions.
 
 **Expired portal:** create a new secure invitation from the organization profile; the previous link is revoked. Links contain credentials in a URL fragment and must be shared privately.
+
+## Public workspace access
+
+`PUBLIC_SIGNUP_ENABLED=true` enables `/signup` and `POST /api/auth/register`. Registration atomically creates the organization, password-hashed owner, private session, ten starter policies, six departments/managers, templates, internal applications and ten available synthetic laptops. No existing employee or vendor is copied into another workspace. RLS applies to the starter records and every subsequent operation. Signup limits are persisted in PostgreSQL (five attempts per address/hour and 100 globally/hour). No email-verification or password-reset email delivery is implemented; the registration page discloses this limitation.
+
+Share the stable production URL and `/mcp` endpoint. Each visitor creates a workspace, adds the endpoint in a compatible Claude/Codex client, signs in and approves OAuth. They never need the operator’s bearer token. The production MCP/discovery/OAuth routes must be accessible without a Vercel team login; application sessions, scoped OAuth and policy enforcement remain active. Keep preview environments protected and do not point arbitrary preview deployments at production secrets.

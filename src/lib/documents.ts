@@ -1,6 +1,7 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { AppError, one, type DB, type Actor, audit } from "./db";
 import { hash } from "./security";
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_MIB } from "./limits";
 // PDFs use built-in fonts. Unsupported Unicode is transliterated deterministically.
 function printable(s: string) {
   return s
@@ -117,8 +118,11 @@ export async function storeUpload(
   kind: string,
   file: { name: string; type: string; bytes: Buffer },
 ) {
-  if (file.bytes.length > 5 * 1024 * 1024 || !file.bytes.length)
-    throw new AppError(400, "Upload a non-empty file up to 5 MB.");
+  if (file.bytes.length > MAX_UPLOAD_BYTES || !file.bytes.length)
+    throw new AppError(
+      400,
+      `Upload a non-empty file up to ${MAX_UPLOAD_MIB} MB.`,
+    );
   const supported = [
     "text/plain",
     "application/pdf",

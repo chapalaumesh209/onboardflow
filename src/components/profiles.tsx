@@ -13,6 +13,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { SHIVA, DEMO_VENDOR } from "@/lib/schemas";
+import { MAX_UPLOAD_MIB } from "@/lib/limits";
 import {
   api,
   useApi,
@@ -1016,8 +1017,8 @@ export function Documents({
         <section className="panel form-panel">
           <h2>Submit a required document</h2>
           <p className="text-muted">
-            PDF, TXT, PNG or JPEG · up to 5 MB. Uploaded files await external
-            interpretation or human review.
+            PDF, TXT, PNG or JPEG · up to {MAX_UPLOAD_MIB} MB. Uploaded files
+            await external interpretation or human review.
           </p>
           <form
             onSubmit={async (ev) => {

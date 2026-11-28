@@ -8,7 +8,7 @@ OnboardFlow is a deterministic employee and vendor onboarding SaaS MVP for HR, I
 
 ## What actually runs
 
-- Organization authentication with scrypt password hashes, expiring server sessions, role checks, CSRF protection and token revocation.
+- Public workspace registration with isolated starter policies/inventory, scrypt password hashes, expiring server sessions, role checks, CSRF protection and token revocation.
 - Employee and vendor profiles, strict validation, organization-scoped duplicate identifiers and idempotent creation.
 - A shared deterministic execution registry with persisted policy snapshots, dependencies, step attempts, bounded failure retries and audit events.
 - Transactional laptop selection using `FOR UPDATE SKIP LOCKED`, backed by unique active-assignment constraints.
@@ -23,6 +23,10 @@ OnboardFlow is a deterministic employee and vendor onboarding SaaS MVP for HR, I
 - Focused navigation for Overview, Employees, Vendors, Workflows, Policies, Integrations, Audit Logs and Settings. Documents, assets, access, payroll, orientation and notifications remain within profile sections. No hardcoded dashboard operation statistics.
 
 There is **no internal model, inference endpoint, AI worker or AI API key**. Notifications marked `recorded` are internal database records. Internal identities are not external mailboxes. Payroll setup does not move money. A laptop reservation does not confirm physical receipt.
+
+## Try your own workspace
+
+Open `/signup` on the running application. Anyone can create an independent workspace, then connect its `/mcp` endpoint and approve OAuth access with their own account. Starter managers, policies and inventory are synthetic; review them before real onboarding. Email verification and password-reset delivery are not configured. Set `PUBLIC_SIGNUP_ENABLED=false` to close registration. Never share the local `test@example.com` password as a public administrator credential.
 
 ## Quick local setup
 
