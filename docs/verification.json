@@ -60,7 +60,27 @@
       "browser": 13,
       "typecheck": "passed",
       "production_build": "passed",
-      "public": "pending deployment"
+      "public": "passed",
+      "evidence": "portal-and-integration-verification.json"
+    },
+    "claude_code_first_ui": {
+      "verified": true,
+      "copyable_commands": true,
+      "connector_alternative_after_or": true,
+      "alert_banners_removed": true,
+      "errors": "plain inline text",
+      "no_root_overflow_at": [
+        1440,
+        900,
+        390
+      ],
+      "page_errors": 0,
+      "actual_claude_connection": false
+    },
+    "runtime_github_ci": {
+      "passed": true,
+      "commit": "f721a379e7a0e921d8aa2f3ff269961b3c021d23",
+      "run": "https://github.com/chapalaumesh209/onboardflow/actions/runs/46148719923"
     }
   },
   "unverified": [

@@ -41,7 +41,7 @@ Start with this read-only prompt:
 
 ## What was verified
 
-The application is hosted on Vercel, backed by Supabase PostgreSQL 17 through strict TLS and a restricted runtime role. 42 local backend/security/HTTP/MCP tests and twelve browser tests passed, followed by successful GitHub CI. Ten public HTTPS checks exercised real DCR/PKCE/OAuth, all fifteen tools, employee/vendor execution, asset reservation, persistence, reconciliation, private documents, scoped portals, isolated signup and token revocation. A fresh public browser also verified sign-in, Shiva's persisted profile, an independent portal, mobile layout and zero page errors.
+The application is hosted on Vercel, backed by Supabase PostgreSQL 17 through strict TLS and a restricted runtime role. 43 local backend/security/HTTP/MCP tests and 13 browser tests passed, followed by successful GitHub CI. Ten public HTTPS checks exercised real DCR/PKCE/OAuth, all fifteen tools, employee/vendor execution, asset reservation, persistence, reconciliation, private documents, scoped portals, isolated signup and token revocation. A fresh public browser also verified sign-in, Shiva's persisted profile, an independent portal, mobile layout and zero page errors.
 
 These are actual application/SDK checks. Actual Claude authentication and a Claude-initiated natural-language demonstration remain unverified. Mailbox provisioning, external email/calendar delivery, government/bank checks, e-signature services and payroll payments are unconfigured/unsupported; the UI reports internal records accurately.
 
