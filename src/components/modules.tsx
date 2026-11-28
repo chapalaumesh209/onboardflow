@@ -601,7 +601,7 @@ export function Integrations({ context }: { context: Row }) {
       <div className="integration-layout">
         <section className="panel form-panel">
           <div className="split">
-            <h2>Claude / MCP</h2>
+            <h2>Claude, Codex &amp; MCP</h2>
             <Badge
               status={activity.length ? "activity_observed" : "not_verified"}
             />
@@ -619,8 +619,8 @@ export function Integrations({ context }: { context: Row }) {
           </div>
           <ol className="instructions">
             <li>
-              Publish the app with persistent PostgreSQL and set its public
-              HTTPS origin.
+              Create a workspace or sign in. Each person connects using their
+              own workspace account.
             </li>
             <li>
               In Claude, open Connectors and add a custom connector using this
@@ -663,10 +663,14 @@ export function Integrations({ context }: { context: Row }) {
           </button>
           <h3>Codex / compatible clients</h3>
           <p>
-            Connect an HTTP MCP client using OAuth or a short-lived organization
-            credential. Credentials inherit your existing role.
+            In Codex Settings → MCP servers, add a Streamable HTTP server with
+            the endpoint above. Leave the bearer-token field empty, authenticate
+            with OAuth, then restart to load the tools. Access follows your
+            existing workspace role.
           </p>
-          <pre className="json">{`[mcp_servers.onboardflow]\nurl = "${context.mcp_endpoint}"\nbearer_token_env_var = "ONBOARDFLOW_MCP_TOKEN"`}</pre>
+          <p>For the Codex command line:</p>
+          <pre className="json">{`codex mcp add onboardflow --url ${context.mcp_endpoint}
+codex mcp login onboardflow --oauth-client-registration dcr`}</pre>
         </section>
         <aside>
           <section className="panel form-panel">

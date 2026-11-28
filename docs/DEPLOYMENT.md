@@ -1,6 +1,8 @@
 # Deploy OnboardFlow
 
-No production deployment was performed in this session. No configured Vercel/Supabase project, database credentials or authorized compatible deployment account was discovered. Available generic website hosting does not supply the required persistent PostgreSQL database, so publishing an empty/static shell would not satisfy this application’s requirements.
+Production is deployed at [https://onboardflow-umeshs-projects-b75118c9.vercel.app](https://onboardflow-umeshs-projects-b75118c9.vercel.app) with source at [https://github.com/chapalaumesh209/onboardflow](https://github.com/chapalaumesh209/onboardflow). Vercel project: `onboardflow` in `umeshs-projects-b75118c9`; Supabase project: `hphdaxhntgkvirilwrre` (Mumbai, PostgreSQL 17). Four migrations and a restricted server runtime role are installed. Production secrets are stored in Vercel, not GitHub. See `ACCEPTANCE.md` for executed checks and remaining Claude gates.
+
+The connected Vercel app could not create/read the new project; the authorized Vercel CLI successfully created and deployed it in the same team. Git auto-deployment is **not connected**: Vercel's GitHub identity lacks write/admin access to `chapalaumesh209/onboardflow`. This does not affect the live deployment. To enable automatic deployment, connect/install Vercel for that GitHub account and repository. Until then, deploy from a trusted checkout using `npx vercel@68.0.0 deploy --prod --scope umeshs-projects-b75118c9 --project onboardflow` after signing in. The production variables are already configured.
 
 ## Database
 
@@ -11,13 +13,13 @@ No production deployment was performed in this session. No configured Vercel/Sup
 5. Provision a non-superuser application login using `runtime-role.sql` (adjust the database name). Switch production `DATABASE_URL` to this login. Keep migration credentials separate.
 6. Enable managed database backups. Back up the encryption key separately. Do not expose PostgreSQL publicly without provider network/TLS controls.
 
-The schema uses PostgreSQL features available in 15+; the local execution evidence used PostgreSQL 19.0 from the bundled development package. Supabase-hosted migrations and RLS have not been verified against a live Supabase account. Auth tables receive no anonymous/authenticated direct API grants. The app uses server-side SQL; it does not rely on public PostgREST access.
+The schema uses PostgreSQL features available in 15+; the local execution evidence used PostgreSQL 19.0 from the bundled development package. Supabase-hosted migrations and RLS were verified on the live project, including separate public workspaces and cross-organization access denial. Auth tables receive no anonymous/authenticated direct API grants. The app uses server-side SQL; it does not rely on public PostgREST access.
 
 ## Vercel
 
 Import the repository as a Next.js project. Configure the server-only variables from `.env.example`. Set the actual stable public HTTPS origin as `APP_URL`, rebuild and deploy. Node runtime is explicitly declared for routes; MCP requests use the same service layer. The per-route duration is capped at 60 seconds, and no detached worker is assumed. `vercel.json` supplies the Next.js build command and Mumbai region. Vercel builds use platform packaging; Docker/local production builds retain standalone output. Uploads are capped at 3 MiB so multipart requests and base64 MCP responses stay within Vercel’s default 4.5 MB function payload limit. The paid/beta 20 MiB opt-in is not required.
 
-Vercel-specific deployment and account access were not tested here. The app’s `pg` connections require Node/server TCP support, not an edge-only environment. Use the provider’s appropriate PostgreSQL pooler and review connection limits for expected concurrency. Vercel pools attach through `@vercel/functions` with a five-second idle timeout. For Supabase, set `DATABASE_SSL=true` and `DATABASE_SSL_CA` to the provider root certificate PEM; certificate and hostname verification remain enabled. Remove SSL query parameters that would override these explicit TLS settings. Migrate using an administrator; the server-only `onboardflow_app` account must have both `onboardflow_tenant` and `onboardflow_registration` role membership.
+Vercel production builds and anonymous access to the stable production alias were verified. The app’s `pg` connections require Node/server TCP support, not an edge-only environment. Use the provider’s appropriate PostgreSQL pooler and review connection limits for expected concurrency. Vercel pools attach through `@vercel/functions` with a five-second idle timeout. For Supabase, set `DATABASE_SSL=true` and `DATABASE_SSL_CA` to the provider root certificate PEM; certificate and hostname verification remain enabled. Remove SSL query parameters that would override these explicit TLS settings. Migrate using an administrator; the server-only `onboardflow_app` account must have both `onboardflow_tenant` and `onboardflow_registration` role membership.
 
 ## Docker / Node hosting
 
@@ -69,3 +71,7 @@ Container construction is provided but was not executed: the local Docker daemon
 `PUBLIC_SIGNUP_ENABLED=true` enables `/signup` and `POST /api/auth/register`. Registration atomically creates the organization, password-hashed owner, private session, ten starter policies, six departments/managers, templates, internal applications and ten available synthetic laptops. No existing employee or vendor is copied into another workspace. RLS applies to the starter records and every subsequent operation. Signup limits are persisted in PostgreSQL (five attempts per address/hour and 100 globally/hour). No email-verification or password-reset email delivery is implemented; the registration page discloses this limitation.
 
 Share the stable production URL and `/mcp` endpoint. Each visitor creates a workspace, adds the endpoint in a compatible Claude/Codex client, signs in and approves OAuth. They never need the operator’s bearer token. The production MCP/discovery/OAuth routes must be accessible without a Vercel team login; application sessions, scoped OAuth and policy enforcement remain active. Keep preview environments protected and do not point arbitrary preview deployments at production secrets.
+
+Production aliases redirect to the configured `APP_URL` before login, keeping OAuth audiences and cookie origins consistent. Preview deployments retain Vercel authentication and have no production secret variables configured.
+
+Supabase quoted the new project at $0/month when it was created. Vercel reports the selected team as Hobby. Those are observed plan states, not a guarantee of future pricing or unlimited usage; neither service was upgraded to a paid plan in this task.

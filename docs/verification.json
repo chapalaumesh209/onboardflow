@@ -8,11 +8,11 @@
   "checks": {
     "typecheck": "passed",
     "backend_http_oauth_mcp": {
-      "passed": 37,
+      "passed": 42,
       "failed": 0
     },
     "browser": {
-      "passed": 5,
+      "passed": 12,
       "failed": 0
     },
     "production_build": "passed",
@@ -34,14 +34,32 @@
         "http://localhost:3000",
         "http://127.0.0.1:3000"
       ]
+    },
+    "github_ci": "passed",
+    "public_https_oauth_mcp": {
+      "passed": 10,
+      "failed": 0,
+      "origin": "https://onboardflow-umeshs-projects-b75118c9.vercel.app",
+      "evidence": "public-acceptance.json"
+    },
+    "supabase_postgres": {
+      "verified": true,
+      "version": "17",
+      "region": "ap-south-1",
+      "restricted_runtime_role": true,
+      "strict_tls": true
+    },
+    "public_browser": {
+      "passed": true,
+      "page_errors": 0,
+      "evidence": "public-browser-acceptance.json"
     }
   },
   "unverified": [
-    "public_deployment",
     "real_Claude_account_connection",
     "Claude_natural_language_acceptance",
-    "live_Supabase_account",
-    "Docker_image_runtime"
+    "Docker_image_runtime",
+    "Git_to_Vercel_auto_deployment"
   ],
   "visual_review": "Listed mobile state visibility, header wrapping and dev badge fixes resolved; no whole-application visual audit claimed."
 }

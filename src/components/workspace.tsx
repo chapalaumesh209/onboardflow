@@ -97,7 +97,9 @@ export function Workspace({ path }: { path: string[] }) {
           ))}
         </nav>
         <div className="sidebar-foot">
-          <span className="avatar">BW</span>
+          <span className="avatar" aria-hidden="true">
+            <Building2 size={16} />
+          </span>
           <span>
             <strong>Organization workspace</strong>
             <small>
@@ -138,7 +140,7 @@ export function Workspace({ path }: { path: string[] }) {
               className="avatar"
               aria-label="Organization settings"
             >
-              BW
+              <Building2 size={16} />
             </Link>
           </div>
         </header>

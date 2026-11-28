@@ -1,6 +1,6 @@
 # Acceptance results
 
-Evidence date: **November 28, 2026 (Asia/Kolkata)**. All records and documents used for tests were synthetic. This is a locally verified MVP, **not full completion of the assignment’s live deployment and Claude acceptance gates**.
+Evidence date: **November 28, 2026 (Asia/Kolkata)**. All records and documents used for tests were synthetic. This MVP is verified locally and on a public Vercel deployment backed by Supabase PostgreSQL. **Actual Claude account authentication and Claude-initiated natural-language acceptance remain unverified.**
 
 ## Executed results
 
@@ -9,8 +9,8 @@ Evidence date: **November 28, 2026 (Asia/Kolkata)**. All records and documents u
 | Full uploaded specification | Read | All 2,679 lines retrieved from the referenced chat attachment; archived as `SPECIFICATION.txt`. Original `/mnt/data` path did not exist on this machine. |
 | Workspace inspection | Passed | Workspace was empty. No existing application or repository was reused. |
 | TypeScript | Passed | `npm run typecheck`; production build also type-checks. |
-| PostgreSQL migrations and synthetic seed | Passed | Three migrations applied to real local PostgreSQL 19.0; departments/managers, policies, templates, applications and eleven assets seeded, including actual associations for two assigned devices. |
-| Backend / HTTP / OAuth / MCP suite | **37/37 passed** | `npm test`, with isolated organizations and real database writes; no business-service mocks. |
+| PostgreSQL migrations and synthetic seed | Passed | Four migrations applied to local PostgreSQL 19.0 and hosted Supabase PostgreSQL 17. Local BrightWave seed includes eleven assets and two assigned synthetic colleagues. Each new public workspace receives starter policies/templates and eleven synthetic assets (ten available, one in maintenance), with no pre-existing profiles. |
+| Backend / HTTP / OAuth / MCP suite | **42/42 passed** | `npm test`, with isolated organizations and real database writes; no business-service mocks. |
 | Browser onboarding acceptance | **5/5 passed** | Headless installed Chrome via Playwright; employee creation, date reconciliation and refresh, independent portal session, all management modules, vendor creation and an authorized review. Final browser suite provisions its own isolated organization. |
 | Browser sign-in regression | **5/5 passed** | Wrong-then-correct password, stale login redirects, retained application destinations, rejected external redirects and loopback-IP sign-in. The actual demo account also reached the dashboard and remained authenticated after refresh on both local hostnames. |
 | Production build | Passed | Optimized Next.js 16.4.6 build, server routes and standalone packaging with static assets. |
@@ -22,9 +22,9 @@ Evidence date: **November 28, 2026 (Asia/Kolkata)**. All records and documents u
 | Dependency installation audit | Passed | npm reported zero vulnerabilities at installation. This is a point-in-time dependency check, not a penetration test. |
 | Git/secret exclusion | Checked | `.env`, local database, credential handoff, build output and dependencies are ignored and excluded from the source archive. No AI inference credentials are requested or used. |
 
-The nine production smoke scenarios overlap the 37-test suite; they are a second runtime verification, not nine additional distinct business scenarios.
+The nine production smoke scenarios overlap the original backend suite; they are a second runtime verification, not nine additional distinct business scenarios.
 
-## What the 37-test suite establishes
+## What the 42-test suite establishes
 
 - Shiva creates actual persistent employee, workflow, department/manager references, PDF documents, laptop reservation, internal identity, three internal access grants, payroll setup, calendar event, invitation and notification.
 - Missing contact data/documents remain missing; setup readiness does not claim completed formalities.
@@ -45,17 +45,17 @@ The nine production smoke scenarios overlap the 37-test suite; they are a second
 - OAuth discovery, DCR, PKCE S256, code one-time use, resource audience, rotating refresh tokens, active membership and revocation work locally.
 - Login uses HttpOnly sessions; cross-origin cookie writes fail; logout revokes the session.
 
-## Mandatory live gates still open
+## Public deployment and remaining gates
 
 | Gate | Status | Exact blocker / next step |
 |---|---|---|
-| Public application URL | **Not deployed** | No authorized compatible hosting project plus persistent cloud PostgreSQL credentials were available. Follow `DEPLOYMENT.md`; no deployment URL is asserted. |
-| Public remote MCP endpoint | **Not deployed** | Requires the same stable HTTPS deployment and reachable OAuth routes. Local HTTP/HTTPS transport was verified only. |
+| Public application URL | **Verified** | [https://onboardflow-umeshs-projects-b75118c9.vercel.app](https://onboardflow-umeshs-projects-b75118c9.vercel.app); anonymous login/registration pages return 200. Vercel production build ready. |
+| Public remote MCP endpoint | **Verified** | `https://onboardflow-umeshs-projects-b75118c9.vercel.app/mcp`; 401 challenge without credentials; DCR, PKCE, consent, all 15 tools and employee/vendor execution tested over public HTTPS. |
 | Real Claude account authentication and tool use | **Not executed** | Requires public deployment and an authorized actual Claude account. Official SDK testing is not a substitute. Add the custom connector using automatic OAuth registration and record the real results. |
 | Claude-initiated flagship natural-language demo | **Not executed** | Tool behavior is exercised through the official SDK; actual Claude reasoning/client behavior remains unverified. |
-| Public fresh-session / close-Claude acceptance | **Not executed** | Independent portal operation was verified locally with no Claude process involved. Repeat against the live deployment after actual Claude execution. |
-| Live Supabase PostgreSQL/Auth/Storage | **Not connected** | PostgreSQL schema and optional Supabase token verification are supplied. Application-owned auth and private database file storage are the implemented defaults. |
-| Docker image / cloud deployment build | **Not executed** | Docker daemon unavailable. Supplied Docker/hosting instructions do not imply a tested container deployment. |
+| Public fresh-session / close-Claude acceptance | **Partially verified** | Public API portal session is independent of the organization cookie. The actual Claude-initiated then close-Claude sequence remains unexecuted. Fresh public browser results are recorded below. |
+| Live Supabase PostgreSQL/Auth/Storage | **PostgreSQL verified** | Hosted PostgreSQL 17, strict TLS, restricted `NOSUPERUSER NOBYPASSRLS` runtime role and RLS isolation verified. Authentication is application-owned; Supabase Auth/Storage are not used. |
+| Docker image / cloud deployment build | **Vercel verified; Docker unexecuted** | Vercel built and serves the actual application. Docker daemon was unavailable locally. |
 
 ## Deliberately unsupported or limited
 
@@ -76,9 +76,9 @@ Crash-recovery tests resume persisted interrupted state and verify duplicate pre
 - [x] Implement official SDK remote HTTP MCP and OAuth endpoints; verify through official client.
 - [x] Run local backend, browser, production-build and local production HTTPS checks.
 - [x] Supply environment template, migrations, synthetic seed, README, demo and deployment instructions.
-- [ ] Deploy to an authorized public host backed by persistent cloud PostgreSQL.
+- [x] Deploy to an authorized public host backed by persistent cloud PostgreSQL.
 - [ ] Connect an actual Claude account and execute the full live acceptance procedure.
-- [ ] Validate the publicly deployed application in a fresh session and update this report with evidence.
+- [x] Validate public authentication, independent portal access and persisted operations; record actual evidence below.
 
 Do not mark the remaining boxes complete until the corresponding actions are actually performed.
 
@@ -91,3 +91,15 @@ A successful login could previously navigate back to `/login` because an earlier
 On November 28, 2026, the saved `onboardflow` registration was enabled and OAuth credentials existed, but neither local port 3000 nor 55432 had a listener after Codex restarted. Both services now run through a macOS background job independent of the Codex execution session. The installed Codex app-server MCP client successfully authenticated and returned all 15 tools, `toolsError: null`, and server identity OnboardFlow 1.0.0. The current chat's tool inventory still did not include OnboardFlow. Tool discovery is verified; the three requested read operations have not been executed through this chat. No Claude or public deployment claim follows from this local check.
 
 The new `local:stop` / `local:start` commands were exercised successfully, followed by another authenticated native Codex discovery of all 15 tools. `local:status`, repeated `local:start` (idempotent), and TypeScript checking passed. The app and database were left running. These services survive a Codex restart; they are not installed to auto-start after macOS logout/reboot.
+
+## Public deployment evidence
+
+Source: [chapalaumesh209/onboardflow](https://github.com/chapalaumesh209/onboardflow). The first public Vercel deployment reached READY, anonymous pages returned 200, and `scripts/verify-deployment.ts` passed ten checks against the stable HTTPS alias. These checks use only the public HTTP/OAuth/MCP interfaces and the official SDK, not database reads or business-service imports. They create and update clearly synthetic reviewer records. The final report is in `public-acceptance.json`.
+
+Checks cover authentication/discovery; DCR, consent and PKCE; all 15 tools; Shiva policy execution, laptop reservation and idempotency; date reconciliation and private PDF download; independent employee portal/private upload; vendor reviews/acceptance/activation and masking; public signup with an isolated workspace; and OAuth revocation. Synthetic review records explicitly disclose that this was an automated test, not independent bank/government verification.
+
+Local regression results: 42 backend tests and 12 browser tests pass. A shared browser-worker database teardown was corrected, and the registration test now uses the real sign-out button to avoid competing manual navigation. Fresh-checkout CI found an empty `public` directory packaging issue; the packaging script now creates that directory. Subsequent GitHub CI runs passed all checks. Earlier failed runs are retained in GitHub's history.
+
+No live Claude account was authenticated. The public SDK checks do not establish actual Claude natural-language behavior. Git-to-Vercel auto-deployment is unconfigured because the Vercel GitHub connection lacks write/admin access to this repository; authorized CLI deployment was used. No production secrets, browser traces, portal credentials or database files are committed.
+
+Fresh public browser verification passed: owner sign-in in a new Chrome context, persisted Shiva profile, employee portal in a separate context with no organization session, 390px mobile dashboard without horizontal overflow, and zero browser page errors. See `public-browser-acceptance.json`.

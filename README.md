@@ -4,7 +4,11 @@
 
 OnboardFlow is a deterministic employee and vendor onboarding SaaS MVP for HR, IT, finance and procurement teams. External Claude or Codex interprets the request; the application enforces organization policy and performs real business operations. The management application and secure portals continue working after the external AI client closes.
 
-**Delivery status:** implemented and locally exercised against real PostgreSQL. Public deployment and an actual Claude account connection are **not verified**. Those assignment acceptance gates remain open until authorized cloud PostgreSQL, HTTPS hosting and a real Claude connection are supplied. See [acceptance results](docs/ACCEPTANCE.md) for the exact evidence and limits.
+**Live application:** [https://onboardflow-umeshs-projects-b75118c9.vercel.app](https://onboardflow-umeshs-projects-b75118c9.vercel.app) · [Create a workspace](https://onboardflow-umeshs-projects-b75118c9.vercel.app/signup) · [GitHub](https://github.com/chapalaumesh209/onboardflow)
+
+**MCP endpoint:** `https://onboardflow-umeshs-projects-b75118c9.vercel.app/mcp` — Streamable HTTP with OAuth; each user signs in to their own workspace.
+
+**Delivery status:** deployed on Vercel with persistent Supabase PostgreSQL. Local backend and browser suites, GitHub CI, and ten public HTTPS/OAuth/MCP acceptance checks passed. A real Claude account connection and Claude-initiated natural-language demo remain **unverified**. See [acceptance results](docs/ACCEPTANCE.md) and the [submission guide](docs/SUBMISSION.md).
 
 ## What actually runs
 
@@ -147,6 +151,8 @@ Copy `.env.example` or run `setup:local`. All secret variables are server-side, 
 |---|---|
 | `DATABASE_URL` | PostgreSQL direct/session-pooler connection |
 | `DATABASE_SSL` | `true` for managed TLS connections, with certificate verification |
+| `DATABASE_SSL_CA` | Provider root certificate PEM, required for Supabase private CA |
+| `PUBLIC_SIGNUP_ENABLED` | `true` enables independent workspace registration; `false` closes registration |
 | `APP_URL` | Exact application origin; public production requires HTTPS |
 | `DATA_ENCRYPTION_KEY` | 64 hex characters, generated with `openssl rand -hex 32` |
 | `SEED_OWNER_EMAIL`, `SEED_OWNER_PASSWORD` | Optional first-run synthetic owner credentials |
@@ -158,7 +164,7 @@ Provision additional roles with environment variables `MEMBER_EMAIL`, `MEMBER_NA
 
 ## Deployment
 
-See [deployment instructions](docs/DEPLOYMENT.md). Supported packaging: Vercel/Node hosting or the supplied Dockerfile, with persistent PostgreSQL or Supabase PostgreSQL. Build output is standalone Next.js. Run migrations and seed separately before starting production.
+See [deployment instructions](docs/DEPLOYMENT.md). Supported packaging: Vercel/Node hosting or the supplied Dockerfile, with persistent PostgreSQL or Supabase PostgreSQL. Local/Docker builds produce standalone Next.js; Vercel uses its platform build. Run migrations separately before starting production. Public registration initializes each workspace, so the global BrightWave seed is optional.
 
 ```sh
 npm ci
@@ -201,7 +207,7 @@ If `codex` is not on your terminal's PATH, use Settings instead, or the executab
 
 Test in a fresh local Codex chat: “Using only OnboardFlow MCP tools, retrieve organization context, list onboardings, then retrieve Shiva's onboarding status. Do not modify data.” Expected tools are `get_organization_context`, `list_onboardings`, and `get_onboarding_status`. Find Shiva's ID in the list before requesting his status. A remote/cloud client cannot reach your Mac's localhost.
 
-On November 28, 2026, the installed Codex MCP client authenticated with the local server and discovered all 15 tools with no discovery error. The existing chat still lacked those tools at that check; this does not establish a completed in-chat workflow or a live Claude connection. Static organization token configuration shown in Integrations is an alternative for compatible clients.
+On November 28, 2026, the installed Codex MCP client authenticated with the local server and discovered all 15 tools. A subsequent chat exposed those tools and successfully called `get_organization_context`. The public server also passed official SDK OAuth and onboarding tests. These checks do not establish a live Claude account connection. Static organization token configuration shown in Integrations is an alternative for compatible clients.
 
 ### MCP tools
 
@@ -228,7 +234,7 @@ See [the acceptance report](docs/ACCEPTANCE.md) and [demo script](docs/DEMO.md).
 
 ## Limits and roadmap
 
-- No verified public deployment, real Claude login, live Supabase account or publicly deployed fresh-browser test yet. A local production HTTPS build and fresh-browser sign-in were exercised.
+- Public Vercel/Supabase deployment and remote OAuth/MCP behavior are verified. Actual Claude account login and a Claude-initiated natural-language demonstration remain unverified.
 - No external mailbox provisioning, transactional email delivery, bank/government verification, electronic signature provider, external calendar or payroll disbursement. Integration status is explicit.
 - Portal acknowledgement is an authenticated invitation-holder assertion, not verified legal identity or a qualified electronic signature.
 - PDF generation uses built-in Latin fonts and deterministic transliteration; full multilingual typography requires embedded approved fonts.

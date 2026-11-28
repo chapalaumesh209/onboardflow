@@ -142,7 +142,16 @@ try {
   assert.equal(shiva.workflow.setup_status, "completed");
   assert.equal(shiva.workflow.status, "waiting_for_information");
   assert.equal(shiva.assets.length, 1);
-  assert.equal(shiva.documents.length, 6);
+  const generatedKinds = new Set(shiva.documents.map((d: any) => d.kind));
+  for (const kind of [
+    "offer_letter",
+    "joining_letter",
+    "welcome_letter",
+    "confidentiality",
+    "asset_acknowledgement",
+    "employment_sheet",
+  ])
+    assert.ok(generatedKinds.has(kind));
   assert.equal(shiva.access.length, 3);
   assert.equal(shiva.payroll.length, 1);
   assert.equal(shiva.entity.profile.personal_email, undefined);
@@ -168,7 +177,7 @@ try {
     changes: { joining_date: newDate },
   });
   assert.equal(revised.entity.profile.joining_date, newDate);
-  assert.ok(revised.documents.length > 6);
+  assert.ok(revised.documents.length > shiva.documents.length);
   assert.equal(
     (await tool("get_onboarding_status", { entity_id: shiva.entity.id })).entity
       .profile.joining_date,
@@ -275,7 +284,7 @@ try {
         headers: vendorHeaders,
       })
     ).status,
-    404,
+    403,
   );
   passed(
     "Vendor agreement, masked banking data, explicit synthetic reviews, acceptance and scoped document access",

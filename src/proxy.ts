@@ -1,0 +1,20 @@
+import { NextResponse, type NextRequest } from "next/server";
+
+// Production aliases must use one OAuth audience and cookie origin. Redirect
+// visitors before rendering the login form on another Vercel production alias.
+export function proxy(request: NextRequest) {
+  if (process.env.VERCEL_ENV === "production" && process.env.APP_URL) {
+    const canonical = new URL(process.env.APP_URL);
+    if (request.nextUrl.origin !== canonical.origin) {
+      const destination = request.nextUrl.clone();
+      destination.protocol = canonical.protocol;
+      destination.host = canonical.host;
+      return NextResponse.redirect(destination, 307);
+    }
+  }
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: "/((?!_next/static|_next/image|favicon.ico).*)",
+};
