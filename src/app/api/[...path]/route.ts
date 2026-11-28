@@ -84,6 +84,12 @@ async function handle(
     if (resource === "portal") {
       // Invitation credentials are sent in a header, never query strings or server logs.
       const a = await portalActor(req.headers.get("x-portal-token") || "");
+      const expectedEntity = req.headers.get("x-portal-entity-id");
+      if (expectedEntity && expectedEntity !== a.entityId)
+        throw new AppError(
+          403,
+          "This invitation does not match this portal. Open the invitation for this employee or vendor.",
+        );
       if (method !== "GET") checkOrigin(req);
       if (id === "document" && sub && method === "GET") {
         const d = await documentContent(a, z.uuid().parse(sub));

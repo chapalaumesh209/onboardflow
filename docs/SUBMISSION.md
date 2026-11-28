@@ -9,7 +9,7 @@
 
 ## Reviewer access
 
-Create your own workspace using your name, email and a password of at least 12 characters. Each account receives an isolated organization with starter policies, sample managers, templates, internal applications and sample laptop inventory. Existing employee/vendor records are not copied from someone else's workspace. Email verification and password-reset delivery are not implemented; the registration page states this limitation.
+Create your own workspace using your name, email and a password of at least 8 characters. Each account receives an isolated organization with starter policies, sample managers, templates, internal applications and sample laptop inventory. Existing employee/vendor records are not copied from someone else's workspace. Email verification and password-reset delivery are not implemented; the registration page states this limitation.
 
 No shared administrator password or AI API key is required. The local `test@example.com` account belongs to the local development database and is not a public reviewer credential.
 
@@ -32,7 +32,7 @@ Start with this read-only prompt:
 
 ## Flagship and vendor demo
 
-1. In a fresh workspace, open **Onboard employee → Load Shiva demo**. Review the synthetic compensation approval and submit. Alternatively, use the flagship prompt copied from **Integrations** through your connected client. Do not run both creation paths for the same employee; duplicate controls are intentional.
+1. For the MCP demo, name your workspace **Volopay** (or update the company name in **Settings**). Integrations displays separate employee and vendor test prompts with copy buttons. In a fresh workspace, open **Onboard employee → Load Shiva demo**. Review the synthetic compensation approval and submit. Alternatively, use the flagship prompt copied from **Integrations** through your connected client. Do not run both creation paths for the same employee; duplicate controls are intentional.
 2. Inspect the employee profile: eligible reserved laptop, six generated PDFs, internal identity and application access, payroll setup, orientation, notifications, execution history and remaining formalities. Missing personal information stays missing. Internal setup completion is distinct from completed employment formalities.
 3. Edit the joining date, preview the impact, save and refresh. Inspect versioned PDFs, payroll date, calendar and audit history.
 4. Issue a portal invitation and open it privately in a separate browser context. Supply required information, upload a synthetic document, review and acknowledge agreements. The scoped portal works independently of the organization session and external AI client.

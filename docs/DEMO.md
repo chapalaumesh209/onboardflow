@@ -1,10 +1,10 @@
 # Reviewer demo
 
 1. Open the public URL in `SUBMISSION.md` and create a workspace, or run the local setup from the README.
-2. Sign in with your own workspace account. The local BrightWave seed is an optional alternative.
+2. Sign in with your own workspace account. For the MCP test prompts, create a workspace named **Volopay** or update its company name in **Settings**. The local BrightWave seed is an optional alternative for the UI demo.
 3. Choose **Onboard employee → Load Shiva demo**, then submit. Inspect the actual operation records and generated PDFs. Clearly describe setup readiness separately from formalities.
 4. Edit the joining date to December 20 and preview the reconciliation. Verify calendar, payroll date, updated communication and document versions after refresh.
-5. Open an invitation in a fresh session and submit contact details or upload a synthetic text document. Accept the latest agreements after review. Internal workspace buttons perform access checks.
+5. Issue a new invitation to get an employee- or vendor-specific URL, such as `/portal/employees/<id>/shiva`. The invitation credential is required and removed from the address bar after opening; the personal path remains after refresh. Open the full invitation in a fresh session and submit contact details or upload a synthetic text document. Accept the latest agreements after review. Internal workspace buttons perform access checks.
 6. Onboard Sri Lakshmi Technologies using synthetic vendor demo data or externally extracted fields. Inspect missing information and required reviews.
 7. Record the authorized reviews with accurate evidence and use the vendor portal to accept its latest agreement. Observe activation only after the policy conditions are met.
 8. Show assets, access, payroll, orientation and notifications within the employee profile; audit history remains in the main navigation. Their metrics come from database records.
@@ -12,7 +12,7 @@
 
 ## After public deployment and real Claude authorization
 
-Use the flagship prompt on the Integrations page. Retrieve organization context and the approved Product Engineer policy first. Do not manufacture missing email, identity data or document authenticity. Verify actual stored results through the management application. Edit the date in the UI, close Claude and continue through the portal.
+The Integrations page displays separate **Employee test prompt** and **Vendor test prompt** examples, each with its own copy button. Both use **Volopay** and first check the connected workspace. Use the employee prompt for Shiva and the vendor prompt for Sri Lakshmi Technologies. Retrieve organization context and the approved Product Engineer policy first. Do not manufacture missing email, identity data or document authenticity. Verify actual stored results through the management application. Edit the date in the UI, close Claude and continue through the portal.
 
 ## Five-minute video outline
 

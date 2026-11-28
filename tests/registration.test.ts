@@ -161,3 +161,38 @@ test("Registration rejects role overrides, short passwords and closed registrati
     else process.env.PUBLIC_SIGNUP_ENABLED = previous;
   }
 });
+
+test("Public registration accepts exactly eight characters, rejects seven, and signs the new account in", async () => {
+  const p = { ...input(), password: "Eight123" };
+  const headers = {
+    "Content-Type": "application/json",
+    Origin: base,
+    "x-forwarded-for": "password-boundary-" + randomUUID(),
+  };
+  const bad = await fetch(base + "/api/auth/register", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ ...p, password: "Seven12" }),
+  });
+  assert.equal(bad.status, 400);
+  assert.equal(bad.headers.get("set-cookie"), null);
+  const created = await fetch(base + "/api/auth/register", {
+    method: "POST",
+    headers,
+    body: JSON.stringify(p),
+  });
+  assert.equal(created.status, 201, await created.clone().text());
+  const signedIn = await fetch(base + "/api/auth/login", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ email: p.email, password: p.password }),
+  });
+  assert.equal(signedIn.status, 200);
+  const c = await fetch(base + "/api/context", {
+    headers: { cookie: signedIn.headers.get("set-cookie")!.split(";")[0] },
+  });
+  assert.equal(
+    (await c.json()).organization.id,
+    (await created.json()).organization_id,
+  );
+});

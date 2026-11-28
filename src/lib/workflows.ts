@@ -20,6 +20,7 @@ import {
 } from "./schemas";
 import { hash, encrypt, decrypt, token, origin, safeJson } from "./security";
 import { generateDocuments } from "./documents";
+import { portalPath } from "./portal-links";
 
 export type Entity = Record<string, any>;
 type OperationResult = {
@@ -715,8 +716,8 @@ const registry: Record<string, (c: Context) => Promise<OperationResult>> = {
       : null;
     const message =
       e.type === "employee"
-        ? `Welcome ${e.name}. Role: ${e.profile.designation}. Join on ${e.profile.joining_date} in ${e.profile.location}. Reporting manager: ${mgr?.full_name || "Required"}. Orientation: ${event ? new Date(event.start_time).toISOString() : "Scheduling pending"}. Your organization will provide your secure invitation. Portal: ${origin()}/portal. Review documents, submit missing information and record your formalities in the portal.`
-        : `Welcome ${e.name}. Category: ${e.profile.category}. Payment terms: ${e.profile.payment_terms}. Your organization will provide your secure invitation. Portal: ${origin()}/portal. Submit missing documents and review the agreement. Activation remains subject to policy.`;
+        ? `Welcome ${e.name}. Role: ${e.profile.designation}. Join on ${e.profile.joining_date} in ${e.profile.location}. Reporting manager: ${mgr?.full_name || "Required"}. Orientation: ${event ? new Date(event.start_time).toISOString() : "Scheduling pending"}. Your organization will provide your secure invitation. Portal: ${origin()}${portalPath({ id: e.id, name: e.name, type: e.type })}. Review documents, submit missing information and record your formalities in the portal.`
+        : `Welcome ${e.name}. Category: ${e.profile.category}. Payment terms: ${e.profile.payment_terms}. Your organization will provide your secure invitation. Portal: ${origin()}${portalPath({ id: e.id, name: e.name, type: e.type })}. Submit missing documents and review the agreement. Activation remains subject to policy.`;
     const n = await one(
       db,
       "INSERT INTO notifications(organization_id,entity_id,subject,message,revision) VALUES($1,$2,$3,$4,$5) ON CONFLICT(entity_id,revision,subject) DO UPDATE SET message=EXCLUDED.message RETURNING id",
@@ -975,7 +976,9 @@ export async function retryWorkflow(a: Actor, id: string) {
   return executeWorkflow(a, id);
 }
 export async function createInvitation(db: DB, a: Actor, entityId: string) {
-  const e = await one(db, "SELECT id FROM entities WHERE id=$1", [entityId]);
+  const e = await one(db, "SELECT id,name,type FROM entities WHERE id=$1", [
+    entityId,
+  ]);
   if (!e) throw new AppError(404, "Profile not found.");
   await db.query(
     "UPDATE portal_invitations SET revoked_at=now() WHERE entity_id=$1 AND revoked_at IS NULL",
@@ -993,7 +996,11 @@ export async function createInvitation(db: DB, a: Actor, entityId: string) {
   return {
     id: r!.id as string,
     expires_at: r!.expires_at as string,
-    url: origin() + "/portal#" + raw,
+    url:
+      origin() +
+      portalPath({ id: e.id, name: e.name, type: e.type }) +
+      "#" +
+      raw,
   };
 }
 export async function getStatus(
@@ -1101,6 +1108,11 @@ export async function getStatus(
     });
     const result = {
       entity: publicEntity(e, a),
+      organization_name: (await one(
+        db,
+        "SELECT name FROM organizations WHERE id=$1",
+        [a.orgId],
+      ))!.name,
       workflow: w || null,
       steps: steps.rows,
       documents: documents.rows,

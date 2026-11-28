@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { PASSWORD_MIN_LENGTH } from "../src/lib/password-policy";
 import { initializeWorkspace } from "../src/lib/workspace-defaults";
 import { pool, transaction, tenant, one, type Actor } from "../src/lib/db";
 import { passwordHash } from "../src/lib/security";
@@ -9,8 +10,10 @@ const USER = "22222222-2222-4222-8222-222222222222";
 const email = process.env.SEED_OWNER_EMAIL || "owner@brightwave.example";
 const supplied = process.env.SEED_OWNER_PASSWORD;
 const password = supplied || randomBytes(18).toString("base64url");
-if (password.length < 12)
-  throw new Error("Seed password must have at least 12 characters.");
+if (password.length < PASSWORD_MIN_LENGTH)
+  throw new Error(
+    `Seed password must have at least ${PASSWORD_MIN_LENGTH} characters.`,
+  );
 const created = await transaction(async (db) => {
   const existing = await one(db, "SELECT id FROM organizations WHERE id=$1", [
     ORG,

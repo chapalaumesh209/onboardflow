@@ -209,6 +209,14 @@ test("HTTP portal can upload files and cannot download another profile’s docum
   const headers = { "x-portal-token": portalToken, Origin: base };
   const portal = await fetch(base + "/api/portal", { headers });
   assert.equal(portal.status, 200);
+  const bound = await fetch(base + "/api/portal", {
+    headers: { ...headers, "x-portal-entity-id": created.entity.id },
+  });
+  assert.equal(bound.status, 200);
+  const mismatch = await fetch(base + "/api/portal", {
+    headers: { ...headers, "x-portal-entity-id": randomUUID() },
+  });
+  assert.equal(mismatch.status, 403);
   const f = new FormData();
   f.append("kind", "education_record");
   f.append(

@@ -7,11 +7,11 @@ test.use({
   extraHTTPHeaders: { "x-forwarded-for": `browser-signup-${randomUUID()}` },
 });
 
-test("A visitor can register, retain the workspace after refresh, and sign back in", async ({
+test("A visitor can register with eight characters, retain the workspace after refresh, and sign back in", async ({
   page,
 }) => {
   const email = `browser-signup-${randomUUID()}@example.com`;
-  const password = "Synthetic-Browser-Workspace-2026!";
+  const password = "Eight123";
   await page.goto("/login");
   await page.getByRole("link", { name: "Create your workspace" }).click();
   await expect(page).toHaveURL(/\/signup$/);

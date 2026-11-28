@@ -570,7 +570,9 @@ export function Policies({ context }: { context: Row }) {
   );
 }
 const prompt =
-  "Onboard Shiva as a Product Engineer at BrightWave Technologies. His joining date is December 15, 2026, his location is Hyderabad, and his approved annual CTC is ₹12,00,000. Use compensation approval reference SYNTHETIC-DEMO-CTC-APPROVAL-001. Retrieve the Engineering onboarding policy and execute every eligible operation. Leave unknown personal information blank. Return actual operation results and his secure portal invitation.";
+  "Use only OnboardFlow MCP tools for this synthetic Volopay demo. Retrieve organization context first and continue only in a workspace named Volopay; otherwise ask me to select the correct workspace. If Shiva already exists, return his onboarding status instead of creating a duplicate. Otherwise onboard Shiva as a Product Engineer at Volopay, joining December 15, 2026 in Hyderabad, with approved annual CTC of INR 12,00,000 and approval reference SYNTHETIC-DEMO-CTC-APPROVAL-001. Retrieve the approved Product Engineer policy and execute every eligible operation. Leave unknown personal information blank. Return actual results, remaining formalities and his personal secure portal invitation.";
+const vendorPrompt =
+  "Use only OnboardFlow MCP tools for this synthetic Volopay vendor demo. Retrieve organization context first and continue only in a workspace named Volopay; otherwise ask me to select the correct workspace. Retrieve the approved IT Equipment vendor policy. If Sri Lakshmi Technologies already exists, return its onboarding status. Otherwise onboard Sri Lakshmi Technologies as an IT Equipment supplier to Volopay using these synthetic values: registration SYNTHETIC-REG-SLT-001; registered address Synthetic office, Hyderabad, Telangana; contact Demo Vendor Contact, supplier@example.com; GSTIN 36ABCDE1234F1Z5; PAN ABCDE1234F; bank account holder Sri Lakshmi Technologies; account reference 000012340001; IFSC DEMO0000001; annual contract INR 50,000. Execute eligible operations, generate draft documents and return its personal vendor portal invitation. Keep required source-document checks, bank/tax reviews, approval and agreement acceptance pending until actually completed. Do not claim independent verification or make payments. Return remaining actions.";
 export function Integrations({ context }: { context: Row }) {
   const events = useApi<Row[]>("modules/audit"),
     tokens = useApi<Row[]>("tokens"),
@@ -652,14 +654,31 @@ export function Integrations({ context }: { context: Row }) {
           >
             Official Claude connector instructions
           </a>
-          <h3>Flagship demo prompt</h3>
+          <h3>Employee test prompt</h3>
+          <p className="fine">
+            These examples use Volopay as the company. Use a workspace named
+            Volopay; its company name can be set in{" "}
+            <Link className="text-link" href="/app/settings">
+              Settings
+            </Link>
+            .
+          </p>
           <blockquote className="prompt">{prompt}</blockquote>
           <button
             className="button secondary"
             onClick={() => void copy(prompt, "prompt")}
           >
             <Copy size={15} />
-            {copied === "prompt" ? "Copied" : "Copy prompt"}
+            {copied === "prompt" ? "Copied" : "Copy employee prompt"}
+          </button>
+          <h3>Vendor test prompt</h3>
+          <blockquote className="prompt">{vendorPrompt}</blockquote>
+          <button
+            className="button secondary"
+            onClick={() => void copy(vendorPrompt, "vendor-prompt")}
+          >
+            <Copy size={15} />
+            {copied === "vendor-prompt" ? "Copied" : "Copy vendor prompt"}
           </button>
           <h3>Codex / compatible clients</h3>
           <p>

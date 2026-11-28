@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Layers3,
   ShieldCheck,
@@ -21,33 +21,83 @@ import {
   type Row,
 } from "./common";
 import { Documents, EditProfile } from "./profiles";
-export function Portal() {
+import { portalPath, portalStorageKey } from "@/lib/portal-links";
+export function Portal({
+  expectedEntityId,
+  expectedEntityType,
+}: {
+  expectedEntityId?: string;
+  expectedEntityType?: "employee" | "vendor";
+}) {
   const [token, setToken] = useState(""),
     [data, setData] = useState<Row | null>(null),
     [error, setError] = useState(""),
     [tab, setTab] = useState("overview"),
     [busy, setBusy] = useState(false),
     [app, setApp] = useState<Row | null>(null);
+  const invitation = useRef<{ id?: string; token: string } | null>(null);
+  const loadSequence = useRef(0);
   useEffect(() => {
-    const raw =
-      window.location.hash.slice(1) ||
-      sessionStorage.getItem("of_portal") ||
-      "";
-    if (raw) {
-      sessionStorage.setItem("of_portal", raw);
-      history.replaceState(null, "", "/portal");
+    function openInvitation() {
+      setData(null);
+      setError("");
+      const lastId = sessionStorage.getItem("of_portal_last_entity");
+      const cached = expectedEntityId
+        ? sessionStorage.getItem(portalStorageKey(expectedEntityId))
+        : sessionStorage.getItem("of_portal") ||
+          (lastId ? sessionStorage.getItem(portalStorageKey(lastId)) : "");
+      const raw =
+        window.location.hash.slice(1) ||
+        (invitation.current?.id === expectedEntityId
+          ? invitation.current?.token
+          : "") ||
+        cached ||
+        "";
+      // Retain the in-flight credential during React effect replay without caching
+      // an unverified invitation in browser storage. Never reuse it for another ID.
+      invitation.current = { id: expectedEntityId, token: raw };
+      // Keep invitation credentials out of the address bar and browsing history.
+      history.replaceState(null, "", window.location.pathname);
       setToken(raw);
-      void load(raw);
-    } else
-      setError(
-        "Open the secure invitation sent by your organization. Invitation links expire after 7 days.",
-      );
-  }, []);
+      if (raw) void load(raw);
+      else
+        setError(
+          "Open the secure invitation sent by your organization. Invitation links expire after 7 days.",
+        );
+    }
+    openInvitation();
+    window.addEventListener("hashchange", openInvitation);
+    return () => {
+      window.removeEventListener("hashchange", openInvitation);
+      loadSequence.current++;
+    };
+  }, [expectedEntityId, expectedEntityType]);
   async function load(raw = token) {
+    const sequence = ++loadSequence.current;
     try {
-      setData(await api("portal", {}, raw));
+      const result = await api(
+        "portal",
+        {
+          headers: expectedEntityId
+            ? { "x-portal-entity-id": expectedEntityId }
+            : {},
+        },
+        raw,
+      );
+      if (sequence !== loadSequence.current) return;
+      if (expectedEntityType && result.entity.type !== expectedEntityType)
+        throw new Error(
+          "This invitation does not match this employee or vendor portal.",
+        );
+      sessionStorage.setItem(portalStorageKey(result.entity.id), raw);
+      sessionStorage.setItem("of_portal_last_entity", result.entity.id);
+      sessionStorage.removeItem("of_portal");
+      history.replaceState(null, "", portalPath(result.entity));
+      setData(result);
       setError("");
     } catch (e) {
+      if (sequence !== loadSequence.current) return;
+      setData(null);
       setError((e as Error).message);
     }
   }
@@ -55,7 +105,7 @@ export function Portal() {
   return (
     <div className="portal-page">
       <header className="portal-header">
-        <a href="/portal" className="brand">
+        <a href={e ? portalPath(e) : "/portal"} className="brand">
           <Layers3 />
           OnboardFlow
         </a>
@@ -65,7 +115,16 @@ export function Portal() {
             <button
               className="button secondary small"
               onClick={() => {
+                const id =
+                  e?.id ||
+                  expectedEntityId ||
+                  sessionStorage.getItem("of_portal_last_entity");
+                if (id) sessionStorage.removeItem(portalStorageKey(id));
+                if (sessionStorage.getItem("of_portal_last_entity") === id)
+                  sessionStorage.removeItem("of_portal_last_entity");
                 sessionStorage.removeItem("of_portal");
+                invitation.current = null;
+                loadSequence.current++;
                 setToken("");
                 setData(null);
                 setError(
@@ -97,8 +156,8 @@ export function Portal() {
                 <div>
                   <h1>Welcome, {e.name}.</h1>
                   <p>
-                    {e.code} · {e.profile.designation || e.profile.category} ·
-                    BrightWave Technologies
+                    {e.code} · {e.profile.designation || e.profile.category} ·{" "}
+                    {data.organization_name}
                   </p>
                 </div>
                 <Badge status={e.status} />

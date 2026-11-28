@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Layers3, ShieldCheck } from "lucide-react";
 import { api, ErrorBox } from "./common";
 import { safeNextPath } from "@/lib/navigation";
+import { PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
 export function Signup() {
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
@@ -99,15 +100,16 @@ export function Signup() {
                 name="password"
                 type="password"
                 required
-                minLength={12}
+                minLength={PASSWORD_MIN_LENGTH}
                 maxLength={128}
                 autoComplete="new-password"
                 aria-describedby="password-hint"
               />
             </label>
             <p className="fine" id="password-hint">
-              Use at least 12 characters. Email verification and password-reset
-              emails are not available yet; keep your password safe.
+              Use at least {PASSWORD_MIN_LENGTH} characters. Email verification
+              and password-reset emails are not available yet; keep your
+              password safe.
             </p>
             <button className="button primary full" disabled={busy}>
               {busy ? "Creating workspace…" : "Create workspace"}

@@ -3,13 +3,14 @@ import { z } from "zod";
 import { AppError, audit, transaction, type Actor } from "./db";
 import { hash, passwordHash, rateLimit, token } from "./security";
 import { initializeWorkspace } from "./workspace-defaults";
+import { PASSWORD_MIN_LENGTH } from "./password-policy";
 
 export const registrationSchema = z
   .object({
     organization_name: z.string().trim().min(2).max(120),
     full_name: z.string().trim().min(2).max(120),
     email: z.string().trim().toLowerCase().pipe(z.email().max(254)),
-    password: z.string().min(12).max(128),
+    password: z.string().min(PASSWORD_MIN_LENGTH).max(128),
   })
   .strict();
 

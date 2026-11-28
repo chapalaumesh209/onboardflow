@@ -30,7 +30,7 @@ There is **no internal model, inference endpoint, AI worker or AI API key**. Not
 
 ## Try your own workspace
 
-Open `/signup` on the running application. Anyone can create an independent workspace, then connect its `/mcp` endpoint and approve OAuth access with their own account. Starter managers, policies and inventory are synthetic; review them before real onboarding. Email verification and password-reset delivery are not configured. Set `PUBLIC_SIGNUP_ENABLED=false` to close registration. Never share the local `test@example.com` password as a public administrator credential.
+Open `/signup` on the running application. Anyone can create an independent workspace with a password of at least 8 characters (no additional complexity rules), then connect its `/mcp` endpoint and approve OAuth access with their own account. Starter managers, policies and inventory are synthetic; review them before real onboarding. Email verification and password-reset delivery are not configured. Set `PUBLIC_SIGNUP_ENABLED=false` to close registration. Never share the local `test@example.com` password as a public administrator credential.
 
 ## Quick local setup
 
@@ -81,7 +81,7 @@ This starts the app and persistent local PostgreSQL as a macOS background job in
 4. Missing email, phone and employee documents remain missing. The automated setup can be ready while employment formalities are outstanding.
 5. Open the profile, choose **Profile**, change joining date to `2026-12-20`, preview affected operations, then **Save and reconcile**.
 6. Inspect rescheduled orientation, updated payroll effective date, new PDF versions, revised instructions and audit history. Previously accepted PDFs remain intact; new versions need acceptance.
-7. Create a secure portal link and open it in a fresh browser session. Submit contact information or documents and review agreements. Claude is unnecessary for these actions.
+7. Create a secure portal link and open it in a fresh browser session. New invitations identify the person: `/portal/employees/<id>/shiva#<invitation>` or `/portal/vendors/<id>/sri-lakshmi-technologies#<invitation>`. The invitation credential is removed from the address bar; the personal path remains after refresh. The path alone grants no access. Older `/portal#<invitation>` links still work. Submit contact information or documents and review agreements. Claude is unnecessary for these actions.
 
 If Shiva already exists, open the existing record. Duplicate prevention intentionally rejects creating the same person again. For another demonstration, use an explicitly different synthetic name and a new idempotency key.
 
@@ -174,7 +174,7 @@ npm run build
 npm start
 ```
 
-Do not deploy `.local`, `.env`, generated local credentials or the development PostgreSQL binary/data. Do not run tests against a customer database. Reviewer accounts should be individual, synthetic and disposable. The repository has no cloud deployment attached and no public URL is asserted.
+Do not deploy `.local`, `.env`, generated local credentials or the development PostgreSQL binary/data. Do not run tests against a customer database. Reviewer accounts should be individual, synthetic and disposable. The current public deployment is https://onboardflow-platform.vercel.app; Git-to-Vercel automatic deployment remains unconfigured.
 
 ## Connect Claude
 

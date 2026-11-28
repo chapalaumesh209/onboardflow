@@ -10,8 +10,8 @@ Evidence date: **November 28, 2026 (Asia/Kolkata)**. All records and documents u
 | Workspace inspection | Passed | Workspace was empty. No existing application or repository was reused. |
 | TypeScript | Passed | `npm run typecheck`; production build also type-checks. |
 | PostgreSQL migrations and synthetic seed | Passed | Four migrations applied to local PostgreSQL 19.0 and hosted Supabase PostgreSQL 17. Local BrightWave seed includes eleven assets and two assigned synthetic colleagues. Each new public workspace receives starter policies/templates and eleven synthetic assets (ten available, one in maintenance), with no pre-existing profiles. |
-| Backend / HTTP / OAuth / MCP suite | **42/42 passed** | `npm test`, with isolated organizations and real database writes; no business-service mocks. |
-| Browser onboarding acceptance | **5/5 passed** | Headless installed Chrome via Playwright; employee creation, date reconciliation and refresh, independent portal session, all management modules, vendor creation and an authorized review. Final browser suite provisions its own isolated organization. |
+| Backend / HTTP / OAuth / MCP suite | **43/43 passed** | `npm test`, with isolated organizations and real database writes; no business-service mocks. |
+| Browser onboarding acceptance | **6/6 passed** | Headless installed Chrome via Playwright; employee creation, date reconciliation and refresh, independent portal session, all management modules, vendor creation and an authorized review. Final browser suite provisions its own isolated organization. |
 | Browser sign-in regression | **5/5 passed** | Wrong-then-correct password, stale login redirects, retained application destinations, rejected external redirects and loopback-IP sign-in. The actual demo account also reached the dashboard and remained authenticated after refresh on both local hostnames. |
 | Production build | Passed | Optimized Next.js 16.4.6 build, server routes and standalone packaging with static assets. |
 | Local production HTTPS HTTP/OAuth/MCP smoke | **9/9 passed** | Same HTTP suite executed against the production build on `https://localhost:3443`, with a locally trusted test certificate. This is not public HTTPS deployment. |
@@ -24,7 +24,7 @@ Evidence date: **November 28, 2026 (Asia/Kolkata)**. All records and documents u
 
 The nine production smoke scenarios overlap the original backend suite; they are a second runtime verification, not nine additional distinct business scenarios.
 
-## What the 42-test suite establishes
+## What the 43-test suite establishes
 
 - Shiva creates actual persistent employee, workflow, department/manager references, PDF documents, laptop reservation, internal identity, three internal access grants, payroll setup, calendar event, invitation and notification.
 - Missing contact data/documents remain missing; setup readiness does not claim completed formalities.
@@ -107,3 +107,9 @@ Fresh public browser verification passed: owner sign-in in a new Chrome context,
 ## Canonical URL update
 
 The public application now uses `https://onboardflow-platform.vercel.app`, a verified project production domain. A production build from the unchanged tested application commit was staged and promoted with the new origin. All ten public acceptance checks were rerun on this address. A fresh browser verified legacy sign-in and scoped portal redirects, the professional URL in newly issued invitations and MCP settings, existing records, mobile layout and zero page errors. The new deployment's runtime error scan returned zero records. See `domain-change-verification.json`. Existing OAuth clients must update the endpoint and authorize again because the MCP resource audience changed.
+
+## Personal portals and demo prompt update
+
+Local verification passed: **43 backend/HTTP/OAuth/MCP tests, 13 browser tests, TypeScript checking and a production build**. New browser coverage verifies employee/vendor personal invitation paths, refresh, legacy fragment links and legacy session storage, separate cached invitations, employee sign-out without clearing the vendor session, and rejection of a mismatched invitation on an already-open personal URL. The HTTP suite also checks token/path binding. Signup accepts exactly eight characters and rejects seven; new member/seed passwords use the same minimum with no additional complexity rules. Existing passwords are not reset.
+
+The Integrations page keeps its previous connector instructions and layout. Separate employee and vendor prompts explicitly use Volopay and check the connected workspace first. Desktop (1440px), intermediate (900px) and mobile (390px) checks found no root overflow or browser page errors. Portal company names come from the scoped organization rather than hardcoded BrightWave text. Newly issued invitations use employee/vendor ID and name paths; older invitations remain supported. Public verification of this update is recorded separately after deployment.

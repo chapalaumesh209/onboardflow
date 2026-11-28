@@ -8,11 +8,11 @@
   "checks": {
     "typecheck": "passed",
     "backend_http_oauth_mcp": {
-      "passed": 42,
+      "passed": 43,
       "failed": 0
     },
     "browser": {
-      "passed": 12,
+      "passed": 13,
       "failed": 0
     },
     "production_build": "passed",
@@ -53,6 +53,14 @@
       "passed": true,
       "page_errors": 0,
       "evidence": "public-browser-acceptance.json"
+    },
+    "personal_portal_update": {
+      "local": "passed",
+      "backend": 43,
+      "browser": 13,
+      "typecheck": "passed",
+      "production_build": "passed",
+      "public": "pending deployment"
     }
   },
   "unverified": [

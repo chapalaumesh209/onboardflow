@@ -48,7 +48,9 @@ test("Shiva executes actual persistent internal operations, while missing person
   assert.equal(shiva.calendar.length, 1);
   assert.equal(shiva.notifications.length, 1);
   assert.equal(shiva.documents.length, 6);
-  assert.ok(shiva.portal_url.includes("/portal#"));
+  assert.ok(
+    shiva.portal_url.includes(`/portal/employees/${shiva.entity.id}/shiva#`),
+  );
   assert.ok(
     shiva.steps.find((s: any) => s.operation === "validate_documents")
       .error_message,
@@ -275,6 +277,11 @@ test("Vendor creates real agreement, source evidence and portal; activation wait
     idempotency_key: randomUUID(),
   });
   assert.match(vendor.entity.code, /^VEN-/);
+  assert.ok(
+    vendor.portal_url.includes(
+      `/portal/vendors/${vendor.entity.id}/sri-lakshmi-technologies#`,
+    ),
+  );
   assert.equal(vendor.entity.profile.payment_terms, "Net 30");
   assert.equal(vendor.entity.profile.bank_account_reference, "•••• 0001");
   assert.equal(vendor.entity.profile.pan, "••••");

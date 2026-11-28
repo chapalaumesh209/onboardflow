@@ -1,12 +1,13 @@
 import "dotenv/config";
 import { z } from "zod";
+import { PASSWORD_MIN_LENGTH } from "../src/lib/password-policy";
 import { pool, transaction } from "../src/lib/db";
 import { passwordHash } from "../src/lib/security";
 const p = z
   .object({
     email: z.email(),
     full_name: z.string().min(2),
-    password: z.string().min(12),
+    password: z.string().min(PASSWORD_MIN_LENGTH),
     organization_id: z.uuid(),
     role: z.enum(["owner", "hr", "it", "finance", "procurement", "reviewer"]),
   })

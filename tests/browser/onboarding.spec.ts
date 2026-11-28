@@ -3,6 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { fixture } from "../fixture";
 const name = "Browser Shiva " + Date.now();
 let employeeId = "",
+  vendorId = "",
   portalUrl = "",
   email = "",
   password = "";
@@ -40,13 +41,13 @@ test.describe.serial("Flagship browser acceptance", () => {
       (await page
         .getByRole("link", { name: "Open portal", exact: true })
         .getAttribute("href")) || "";
-    expect(portalUrl).toContain("/portal#");
     await page.getByRole("link", { name: "Open employee profile" }).click();
     await expect(
       page.getByRole("heading", { name, exact: true }),
     ).toBeVisible();
     await page.waitForURL(/\/app\/employees\/[a-f0-9-]{36}$/);
     employeeId = page.url().split("/").pop()!;
+    expect(portalUrl).toContain(`/portal/employees/${employeeId}/`);
     await page.getByRole("button", { name: "Execution", exact: true }).click();
     await expect(
       page.getByText("Payroll Setup", { exact: true }),
@@ -97,6 +98,12 @@ test.describe.serial("Flagship browser acceptance", () => {
     await p.getByLabel("Phone number").fill("+919000000123");
     await p.getByRole("button", { name: "Save and reconcile" }).click();
     await expect(p.getByText("Revision 3.", { exact: false })).toBeVisible();
+    await p.goto(
+      new URL(portalUrl).origin + "/portal" + new URL(portalUrl).hash,
+    );
+    await expect(p).toHaveURL(
+      new URL(portalUrl).origin + new URL(portalUrl).pathname,
+    );
     await p.reload();
     await expect(
       p.getByRole("heading", { name: "Welcome, " + name + "." }),
@@ -172,6 +179,8 @@ test.describe.serial("Flagship browser acceptance", () => {
       }),
     ).toBeVisible();
     await page.getByRole("link", { name: "Open vendor profile" }).click();
+    await page.waitForURL(/\/app\/vendors\/[a-f0-9-]{36}$/);
+    vendorId = new URL(page.url()).pathname.split("/").at(-1)!;
     await expect(page.getByText("•••• 0001", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Reviews", exact: true }).click();
     await page
@@ -181,5 +190,77 @@ test.describe.serial("Flagship browser acceptance", () => {
       .getByRole("button", { name: "Record review and evaluate activation" })
       .click();
     await expect(page.getByText("Bank Review", { exact: true })).toBeVisible();
+  });
+  test("Personal portals preserve identity, separate cached sessions and reject a mismatched invitation", async ({
+    page,
+    browser,
+  }) => {
+    await login(page);
+    const origin = new URL(page.url()).origin;
+    const issue = async (id: string) => {
+      const r = await page.request.post(`/api/entities/${id}/invite`, {
+        headers: { Origin: origin },
+        data: {},
+      });
+      expect(r.status()).toBe(200);
+      return (await r.json()).url as string;
+    };
+    const employeeInvite = new URL(await issue(employeeId));
+    const vendorInvite = new URL(await issue(vendorId));
+    const client = await browser.newContext();
+    const p = await client.newPage();
+    try {
+      await p.goto(employeeInvite.href);
+      await expect(
+        p.getByRole("heading", { name: "Welcome, " + name + ".", exact: true }),
+      ).toBeVisible();
+      await expect(p).toHaveURL(origin + employeeInvite.pathname);
+      await p.goto(vendorInvite.href);
+      await expect(
+        p.getByRole("heading", {
+          name: "Welcome, Sri Lakshmi Technologies.",
+          exact: true,
+        }),
+      ).toBeVisible();
+      await expect(p).toHaveURL(origin + vendorInvite.pathname);
+      await p.goto(origin + employeeInvite.pathname);
+      await expect(
+        p.getByRole("heading", { name: "Welcome, " + name + ".", exact: true }),
+      ).toBeVisible();
+      await p.goto(origin + employeeInvite.pathname + vendorInvite.hash);
+      await expect(
+        p
+          .getByRole("alert")
+          .filter({ hasText: "This invitation does not match this portal." }),
+      ).toBeVisible();
+      await expect(p.getByRole("heading", { name: /Welcome,/ })).toHaveCount(0);
+      await p.reload();
+      await expect(
+        p.getByRole("heading", { name: "Welcome, " + name + ".", exact: true }),
+      ).toBeVisible();
+      await p.getByRole("button", { name: "Sign out", exact: true }).click();
+      await p.goto(origin + employeeInvite.pathname);
+      await expect(
+        p.getByRole("alert").filter({ hasText: "Open the secure invitation" }),
+      ).toBeVisible();
+      await p.goto(origin + vendorInvite.pathname);
+      await expect(
+        p.getByRole("heading", {
+          name: "Welcome, Sri Lakshmi Technologies.",
+          exact: true,
+        }),
+      ).toBeVisible();
+      await p.evaluate((raw) => {
+        sessionStorage.clear();
+        sessionStorage.setItem("of_portal", raw);
+      }, employeeInvite.hash.slice(1));
+      await p.goto(origin + "/portal");
+      await expect(
+        p.getByRole("heading", { name: "Welcome, " + name + ".", exact: true }),
+      ).toBeVisible();
+      await expect(p).toHaveURL(origin + employeeInvite.pathname);
+    } finally {
+      await client.close();
+    }
   });
 });
