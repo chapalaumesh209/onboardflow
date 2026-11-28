@@ -47,16 +47,27 @@ export function Login() {
                 await api("auth/login", {
                   method: "POST",
                   body: JSON.stringify({
-                    email: f.get("email"),
+                    email: String(f.get("email") || "").trim(),
                     password: f.get("password"),
                   }),
                 });
                 const next = new URLSearchParams(window.location.search).get(
                   "next",
                 );
+                const destination = new URL(
+                  next || "/app",
+                  window.location.origin,
+                );
+                const permitted =
+                  destination.origin === window.location.origin &&
+                  (destination.pathname === "/app" ||
+                    destination.pathname.startsWith("/app/") ||
+                    destination.pathname === "/connect");
                 window.location.assign(
-                  next?.startsWith("/") && !next.startsWith("//")
-                    ? next
+                  permitted
+                    ? destination.pathname +
+                        destination.search +
+                        destination.hash
                     : "/app",
                 );
               } catch (err) {

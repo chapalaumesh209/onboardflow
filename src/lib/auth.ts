@@ -15,7 +15,11 @@ export function cookie(req: Request, name = "of_session") {
   return value ? decodeURIComponent(value.slice(name.length + 1)) : undefined;
 }
 export async function login(email: string, password: string, rateKey: string) {
-  await rateLimit("login:" + rateKey, 10, 300);
+  email = email.trim().toLowerCase();
+  // Keep account-level brute-force protection without letting one demo user
+  // consume every other user's login allowance on the same local address.
+  await rateLimit("login:ip:" + rateKey, 50, 300);
+  await rateLimit("login:account:" + email, 10, 300);
   const db = await pool.connect();
   try {
     const user = await one(

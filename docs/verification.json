@@ -8,7 +8,7 @@
   "checks": {
     "typecheck": "passed",
     "backend_http_oauth_mcp": {
-      "passed": 34,
+      "passed": 37,
       "failed": 0
     },
     "browser": {
@@ -19,12 +19,21 @@
     "local_production_https_smoke": {
       "passed": 9,
       "failed": 0,
-      "overlaps_backend_suite": true
+      "overlaps_backend_suite": true,
+      "note": "Recorded before the sign-in redirect correction; not rerun for that correction."
     },
     "production_browser_capture": {
       "page_errors": 0,
       "mobile_no_root_overflow": true,
       "first_profile_status_in_viewport": true
+    },
+    "browser_sign_in_regression": {
+      "passed": 5,
+      "failed": 0,
+      "actual_demo_account_login_and_refresh_verified_on": [
+        "http://localhost:3000",
+        "http://127.0.0.1:3000"
+      ]
     }
   },
   "unverified": [

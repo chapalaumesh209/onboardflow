@@ -25,7 +25,13 @@ export async function api(
   });
   const data = await res.json();
   if (!res.ok) {
-    if (res.status === 401 && !portal && typeof window !== "undefined")
+    if (
+      res.status === 401 &&
+      !portal &&
+      typeof window !== "undefined" &&
+      path !== "auth/login" &&
+      window.location.pathname !== "/login"
+    )
       window.location.assign(
         "/login?next=" +
           encodeURIComponent(window.location.pathname + window.location.search),

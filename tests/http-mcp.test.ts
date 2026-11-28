@@ -8,7 +8,7 @@ import {
 } from "@modelcontextprotocol/client";
 import { fixture } from "./fixture";
 import { pool, tenant, one, type Actor } from "../src/lib/db";
-import { issueApiToken } from "../src/lib/auth";
+import { issueApiToken, login } from "../src/lib/auth";
 import { registerClient, consent, exchange } from "../src/lib/oauth";
 import { SHIVA } from "../src/lib/schemas";
 import { hash, token } from "../src/lib/security";
@@ -364,4 +364,22 @@ test("Unregistered callbacks are rejected and token revocation is enforced", asy
       .status,
     401,
   );
+});
+test("Login limits block repeated guesses without locking out another account on the same address", async () => {
+  const address = "rate-test-" + randomUUID();
+  const absent = "missing-" + randomUUID() + "@example.com";
+  for (let i = 0; i < 10; i++)
+    await assert.rejects(
+      () => login(absent, "wrong-password", address),
+      /Email or password/,
+    );
+  await assert.rejects(
+    () => login(absent, "wrong-password", address),
+    /Too many requests/,
+  );
+  const raw = await login(email, password, address);
+  assert.ok(raw);
+  await pool.query("UPDATE sessions SET revoked_at=now() WHERE token_hash=$1", [
+    hash(raw),
+  ]);
 });

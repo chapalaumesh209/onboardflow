@@ -75,8 +75,32 @@ export function origin() {
 }
 export function checkOrigin(req: Request) {
   const v = req.headers.get("origin");
-  if (v && v !== origin())
-    throw new AppError(403, "Request origin is not allowed.");
+  if (v && v !== origin()) {
+    let localAlias = false;
+    try {
+      const configured = new URL(origin());
+      const supplied = new URL(v);
+      const request = new URL(req.url);
+      const loopback = (host: string) =>
+        ["localhost", "127.0.0.1", "[::1]"].includes(host);
+      // Development aliases must stay on the same protocol and port. Production
+      // always requires the exact configured origin, preserving CSRF protection.
+      localAlias =
+        process.env.NODE_ENV !== "production" &&
+        loopback(configured.hostname) &&
+        loopback(supplied.hostname) &&
+        loopback(request.hostname) &&
+        configured.protocol === supplied.protocol &&
+        configured.port === supplied.port &&
+        request.protocol === supplied.protocol &&
+        request.port === supplied.port &&
+        !supplied.username &&
+        !supplied.password;
+    } catch {
+      /* An invalid origin remains forbidden. */
+    }
+    if (!localAlias) throw new AppError(403, "Request origin is not allowed.");
+  }
   if (!v && req.headers.get("sec-fetch-site") === "cross-site")
     throw new AppError(403, "Cross-site request is not allowed.");
 }

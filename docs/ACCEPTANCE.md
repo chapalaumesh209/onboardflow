@@ -10,8 +10,9 @@ Evidence date: **November 28, 2026 (Asia/Kolkata)**. All records and documents u
 | Workspace inspection | Passed | Workspace was empty. No existing application or repository was reused. |
 | TypeScript | Passed | `npm run typecheck`; production build also type-checks. |
 | PostgreSQL migrations and synthetic seed | Passed | Three migrations applied to real local PostgreSQL 19.0; departments/managers, policies, templates, applications and eleven assets seeded, including actual associations for two assigned devices. |
-| Backend / HTTP / OAuth / MCP suite | **34/34 passed** | `npm test`, with isolated organizations and real database writes; no business-service mocks. |
-| Browser acceptance | **5/5 passed** | Headless installed Chrome via Playwright; employee creation, date reconciliation and refresh, independent portal session, all management modules, vendor creation and an authorized review. Final browser suite provisions its own isolated organization. |
+| Backend / HTTP / OAuth / MCP suite | **37/37 passed** | `npm test`, with isolated organizations and real database writes; no business-service mocks. |
+| Browser onboarding acceptance | **5/5 passed** | Headless installed Chrome via Playwright; employee creation, date reconciliation and refresh, independent portal session, all management modules, vendor creation and an authorized review. Final browser suite provisions its own isolated organization. |
+| Browser sign-in regression | **5/5 passed** | Wrong-then-correct password, stale login redirects, retained application destinations, rejected external redirects and loopback-IP sign-in. The actual demo account also reached the dashboard and remained authenticated after refresh on both local hostnames. |
 | Production build | Passed | Optimized Next.js 16.4.6 build, server routes and standalone packaging with static assets. |
 | Local production HTTPS HTTP/OAuth/MCP smoke | **9/9 passed** | Same HTTP suite executed against the production build on `https://localhost:3443`, with a locally trusted test certificate. This is not public HTTPS deployment. |
 | Fresh-browser production capture | Passed | Login to the local production HTTPS build; existing PostgreSQL records appeared in a separate application process. Zero browser page errors. |
@@ -21,9 +22,9 @@ Evidence date: **November 28, 2026 (Asia/Kolkata)**. All records and documents u
 | Dependency installation audit | Passed | npm reported zero vulnerabilities at installation. This is a point-in-time dependency check, not a penetration test. |
 | Git/secret exclusion | Checked | `.env`, local database, credential handoff, build output and dependencies are ignored and excluded from the source archive. No AI inference credentials are requested or used. |
 
-The nine production smoke scenarios overlap the 34-test suite; they are a second runtime verification, not nine additional distinct business scenarios.
+The nine production smoke scenarios overlap the 37-test suite; they are a second runtime verification, not nine additional distinct business scenarios.
 
-## What the 34-test suite establishes
+## What the 37-test suite establishes
 
 - Shiva creates actual persistent employee, workflow, department/manager references, PDF documents, laptop reservation, internal identity, three internal access grants, payroll setup, calendar event, invitation and notification.
 - Missing contact data/documents remain missing; setup readiness does not claim completed formalities.
@@ -80,3 +81,7 @@ Crash-recovery tests resume persisted interrupted state and verify duplicate pre
 - [ ] Validate the publicly deployed application in a fresh session and update this report with evidence.
 
 Do not mark the remaining boxes complete until the corresponding actions are actually performed.
+
+## Sign-in correction
+
+A successful login could previously navigate back to `/login` because an earlier unauthorized sign-in had stored that page as the return destination. Failed sign-ins now display their error without redirecting; successful sign-ins accept only approved same-origin application/connection destinations. Development accepts equivalent loopback addresses on the same protocol/port; production retains exact-origin checks. Login limits now isolate accounts while retaining account and IP limits. After these changes, all 37 backend/security tests, five sign-in browser regressions and the production build passed. Earlier onboarding browser and local production HTTPS results above were recorded before this correction.
