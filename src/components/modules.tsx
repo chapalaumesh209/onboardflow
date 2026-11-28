@@ -628,6 +628,32 @@ export function Integrations({ context }: { context: Row }) {
           >
             Official Claude Code instructions
           </a>
+          <h3>Employee test prompt</h3>
+          <p className="fine">
+            These examples use Volopay as the company. Use a workspace named
+            Volopay; its company name can be set in{" "}
+            <Link className="text-link" href="/app/settings">
+              Settings
+            </Link>
+            .
+          </p>
+          <blockquote className="prompt">{prompt}</blockquote>
+          <button
+            className="button secondary"
+            onClick={() => void copy(prompt, "prompt")}
+          >
+            <Copy size={15} />
+            {copied === "prompt" ? "Copied" : "Copy employee prompt"}
+          </button>
+          <h3>Vendor test prompt</h3>
+          <blockquote className="prompt">{vendorPrompt}</blockquote>
+          <button
+            className="button secondary"
+            onClick={() => void copy(vendorPrompt, "vendor-prompt")}
+          >
+            <Copy size={15} />
+            {copied === "vendor-prompt" ? "Copied" : "Copy vendor prompt"}
+          </button>
           <div
             className="connection-divider"
             role="separator"
@@ -682,32 +708,6 @@ export function Integrations({ context }: { context: Row }) {
           >
             Official Claude connector instructions
           </a>
-          <h3>Employee test prompt</h3>
-          <p className="fine">
-            These examples use Volopay as the company. Use a workspace named
-            Volopay; its company name can be set in{" "}
-            <Link className="text-link" href="/app/settings">
-              Settings
-            </Link>
-            .
-          </p>
-          <blockquote className="prompt">{prompt}</blockquote>
-          <button
-            className="button secondary"
-            onClick={() => void copy(prompt, "prompt")}
-          >
-            <Copy size={15} />
-            {copied === "prompt" ? "Copied" : "Copy employee prompt"}
-          </button>
-          <h3>Vendor test prompt</h3>
-          <blockquote className="prompt">{vendorPrompt}</blockquote>
-          <button
-            className="button secondary"
-            onClick={() => void copy(vendorPrompt, "vendor-prompt")}
-          >
-            <Copy size={15} />
-            {copied === "vendor-prompt" ? "Copied" : "Copy vendor prompt"}
-          </button>
         </section>
         <aside>
           <section className="panel form-panel">
